@@ -1,1 +1,1 @@
-{"name":"Cockpit Apeiron","short_name":"Apeiron","start_url":"./","display":"standalone","background_color":"#060608","theme_color":"#060608","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Cockpit Apeiron","short_name":"Apeiron","start_url":"cockpit/","display":"standalone","background_color":"#060608","theme_color":"#060608","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}

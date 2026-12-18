@@ -39,7 +39,7 @@ async function open_(){try{const {data}=await sb.rpc('capacity');return data}cat
 (async()=>{const cap=await open_();const abertas=cap&&cap.open===true;
 $('#v').innerHTML=`<h1>As vagas deste mês <em>acabaram.</em></h1>
 <p class="s">Entre na lista de espera e avisamos você pelo WhatsApp e pelo e-mail assim que abrirmos novas vagas do Posicionamento Digital.</p>
-${abertas?'<div class="bar" style="margin-top:18px">Boa notícia: há vagas abertas agora. <a href="lp/">Ver a página de vendas</a>.</div>':''}
+${abertas?'<div class="bar" style="margin-top:18px">Boa notícia: há vagas abertas agora. <a href="./">Ver a página de vendas</a>.</div>':''}
 <form id="f" novalidate><label for="n">Nome</label><input id="n" autocomplete="name" required>
 <label for="e">E-mail</label><input id="e" type="email" autocomplete="email" required>
 <label for="w">WhatsApp com DDD</label><input id="w" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 99999-9999" required>

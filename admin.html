@@ -28,7 +28,7 @@ const fmt=d=>d?new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'
 const ago=d=>{if(!d)return '';const m=(Date.now()-new Date(d))/6e4;if(m<60)return Math.max(1,Math.round(m))+' min';if(m<1440)return Math.round(m/60)+' h';return Math.round(m/1440)+' d'};
 const hrs=d=>d?(Date.now()-new Date(d))/36e5:0;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)};
-const base=()=>location.origin+location.pathname.replace(/admin\.html$/,'');
+const base=()=>location.origin+location.pathname.replace(/admin\.html$/,'')+'cockpit/';
 const brl=v=>v==null?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const init=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 let S={view:'painel',filter:{stage:'all',pay:'all',uf:'all',q:''},sort:'recent',data:null,sel:null};
@@ -224,7 +224,7 @@ function delModal(r,close){const m=modal(`<h2>Apagar cliente</h2><p class="mut">
   go.onclick=async()=>{go.disabled=true;const {error}=await sb.from('customers').delete().eq('id',r.id);if(error){m.querySelector('#mm').innerHTML='<div class="msg err">Não foi possível apagar.</div>';return}m.remove();close();toast('Cliente apagado.');await load();render()}}
 function espera(){const D=S.data,mi=modeInfo(D.cap);const wl=D.wl;
   $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">${mi.on?'Lista de espera ligada':'Lista de espera desligada'}</span><h1 style="margin:0">Lista de espera <span class="mut" style="font-size:18px">${wl.length}</span></h1></div>${wl.length?'<button class="btn ghost sm" id="cpe">Copiar e-mails</button>':''}</div>
-  <div class="glass pn">${wl.length?wl.map(w=>{const wa=digits(w.phone);const msg=encodeURIComponent(`Olá, ${(w.name||'').split(' ')[0]||''}! Abrimos novas vagas do Posicionamento Digital. Para garantir a sua: ${location.origin+location.pathname.replace(/admin\.html$/,'')}lp/`);
+  <div class="glass pn">${wl.length?wl.map(w=>{const wa=digits(w.phone);const msg=encodeURIComponent(`Olá, ${(w.name||'').split(' ')[0]||''}! Abrimos novas vagas do Posicionamento Digital. Para garantir a sua: ${location.origin+location.pathname.replace(/admin\.html$/,'')}`);
    return `<div class="at wl"><div class="av">${init(w.name||w.email)}</div><div style="flex:1;min-width:0"><b>${E(w.name||w.email)}</b>${w.notified_at?'<span class="bd" style="--c:#8FD6AA;margin-left:8px">Avisado</span>':''}<span class="mut" style="display:block">${E(w.email)}${w.phone?' · '+E(w.phone):''} · ${fmt(w.created_at)}</span></div>
    ${wa?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length<=11?'55'+wa:wa}?text=${msg}" data-n="${w.id}">Avisar</a>`:''}<button class="btn ghost sm" data-ok="${w.id}">${w.notified_at?'Desmarcar':'Marcar como avisado'}</button><button class="btn ghost sm" data-rm="${w.id}" style="color:#ff8a8a">Remover</button></div>`}).join(''):'<p class="mut" style="margin:0">Ninguém na lista. Quem entrar aqui é quem tentou comprar com a lista de espera ligada.</p>'}</div>`;
   $('#cpe')&&($('#cpe').onclick=()=>{navigator.clipboard?.writeText(wl.map(w=>w.email).join(', '));toast('E-mails copiados.')});
