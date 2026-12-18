@@ -5,20 +5,27 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cockpit.css">
 </head><body>
-<header class="top"><span class="brand">Apeiron Lab</span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
+<div class="aurora"><i></i><i></i><i></i></div>
+<header class="top"><span id="lk"></span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
 <main id="app" class="wrap"></main>
 <div class="wm" id="wm"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="content.js"></script><script src="apx.js"></script>
 <script>
 const sb = supabase.createClient(APX.url, APX.key);
+const U = window.APX_UI;
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = U.esc;
+const A = v => Array.isArray(v) ? v : [];
+const O = x => typeof x === 'string' ? {titulo:x, texto:''} : (x || {});
+const nota = n => Math.max(0, Math.min(100, Number(n)||0));
 const app = $('#app');
 let ctx = {};
-
+$('#lk').innerHTML = U.lockup(30);
 $('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+U.tipInit();
 
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
@@ -35,35 +42,35 @@ async function boot(){
   if(ck && ck.status === 'ready') return viewCockpit();
   return viewWaiting();
 }
+const PHOTOS=['img/palco-azul.jpg','img/plateia-tela.jpg','img/microfone.jpg'];
+const shell=(card,{wide=false}={})=>{document.body.classList.add('auth-on');app.className='';
+  return `<div class="bgp">${PHOTOS.map(p=>`<img src="${p}" alt="" aria-hidden="true">`).join('')}</div><div class="bgm"></div>
+  <div class="auth"><div class="brandp"><div class="orbitlogo"><i></i><i></i><i></i><div class="core">${U.logo(82,'b'+Math.random().toString(36).slice(2,5))}</div></div>
+    <h1>Seu posicionamento,<br><span class="sf">em um só lugar.</span></h1>
+    <p class="lead">Um diagnóstico do seu Instagram, LinkedIn, Google e das IAs, com um plano claro do que ajustar primeiro.</p>
+    <div class="feats"><div class="feat glass"><span>1</span>Painel interativo com as suas notas por canal</div><div class="feat glass"><span>2</span>Plano de voo com o que fazer primeiro</div><div class="feat glass"><span>3</span>Relatório completo em PDF para guardar</div></div></div>
+    <div class="authcard${wide?' wide':''}">${card}</div></div>`};
+const steps=n=>`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
 
-function viewLogin(msg){
-  app.innerHTML = `<div class="center"><span class="sf" style="font-size:22px">Cockpit Apeiron</span>
-  <h1>Entre na sua área</h1>
-  <p class="mut">Digite o e-mail que você usou na compra. Enviamos um link de acesso para ele. Sem senha.</p>
-  <form id="f" class="card" style="margin-top:22px"><label for="em">Seu e-mail da compra</label>
-  <input id="em" type="email" required autocomplete="email" placeholder="voce@email.com">
-  <button class="btn" style="width:100%;margin-top:18px">Receber link de acesso</button>
-  <div id="m"></div></form></div>`;
+function viewLogin(){
+  app.innerHTML = shell(`<span class="eyebrow">Área do cliente</span><h2>Entre na sua área</h2><p class="sub">Digite o e-mail que você usou na compra. Enviamos um link de acesso para ele. Sem senha.</p>
+  <form id="f"><label for="em">Seu e-mail da compra</label><input id="em" type="email" required autocomplete="email" placeholder="voce@email.com">
+  <button class="btn">Receber link de acesso</button><div id="m"></div></form><div class="secure">🔒 Acesso individual e seguro. Nunca pedimos sua senha.</div>`);
   $('#f').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
     const email = $('#em').value.trim().toLowerCase();
     const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname }});
     b.disabled = false;
-    $('#m').innerHTML = error
-      ? `<div class="msg err">Não encontramos uma compra com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`
-      : `<div class="msg ok">Pronto! Enviamos o link para ${esc(email)}. Abra o e-mail neste mesmo aparelho. Se não chegar em 2 minutos, olhe o spam.</div>`;
+    if(error){ $('#m').innerHTML = `<div class="msg err">Não encontramos uma compra com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`; return; }
+    $('#f').innerHTML = `<div class="ok-anim"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#E8D3A2" stroke-width="2"/><path d="M19 33l9 9 17-19" stroke="#E8D3A2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 style="text-align:center;font-size:22px">Link enviado</h2><p class="sub" style="text-align:center">Abra o e-mail em ${esc(email)} neste mesmo aparelho e toque no link. Se não chegar em 2 minutos, olhe o spam.</p>`;
   };
 }
-
 function viewNoCustomer(email){
-  app.innerHTML = `<div class="center"><h1>Não achamos sua compra</h1><p class="mut">O e-mail ${esc(email)} não consta entre as compras. Entre com o e-mail usado no checkout.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Trocar e-mail</button></div>`;
+  app.innerHTML = shell(`<h2>Não achamos sua compra</h2><p class="sub">O e-mail ${esc(email)} não consta entre as compras. Entre com o e-mail usado no checkout.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Trocar e-mail</button>`);
 }
-
 function viewIntake(){
-  app.innerHTML = `<div class="center" style="max-width:560px"><span class="sf" style="font-size:22px">Bem-vinda, bem-vindo</span>
-  <h1>Vamos montar o seu cockpit</h1>
-  <p class="mut">Responda 5 perguntas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
-  <form id="f" class="card" style="margin-top:22px">
+  app.innerHTML = shell(`${steps(1)}<span class="eyebrow">Bem-vinda, bem-vindo</span><h2>Vamos montar o seu cockpit</h2><p class="sub">Responda 5 perguntas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
+  <form id="f">
   <label>Seu nome completo</label><input id="nome" required>
   <label>@ do seu Instagram</label><input id="ig" required placeholder="@seuperfil">
   <label>Link do seu LinkedIn</label><input id="li" type="url" placeholder="https://linkedin.com/in/seunome">
@@ -71,11 +78,11 @@ function viewIntake(){
   <label>Sua área de atuação</label><input id="area" required placeholder="Ex.: mentor, palestrante, dentista, médico, advogada">
   <label>Como as pessoas te encontram no Google?</label>
   <input id="g" required placeholder="Ex.: Julia Freire, dentista em Porto Alegre">
-  <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplos: "Paulo Souza, mentor de finanças em São Paulo".</small>
+  <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplo: "Paulo Souza, mentor de finanças em São Paulo".</small>
   <label>Prints do seu perfil do Instagram (opcional)</label>
   <input id="files" type="file" accept="image/*" multiple>
   <small class="hint">Instagram e LinkedIn limitam a leitura automática. Prints do perfil e dos últimos posts deixam a análise mais precisa.</small>
-  <button class="btn" style="width:100%;margin-top:20px">Enviar e gerar meu cockpit</button><div id="m"></div></form></div>`;
+  <button class="btn">Enviar e gerar meu cockpit</button><div id="m"></div></form>`,{wide:true});
   $('#f').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button.btn'); b.disabled = true;
     try{
@@ -85,86 +92,170 @@ function viewIntake(){
         const { error } = await sb.storage.from('intake').upload(p, f);
         if(!error) paths.push(p);
       }
-      await sb.from('customers').update({ name: $('#nome').value.trim() }).eq('id', ctx.cust.id).then(()=>{});
       const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), prints:paths }});
       if(error) throw error;
       boot();
     }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
   };
 }
-
 function viewWaiting(){
   const st = ctx.ck?.status;
-  app.innerHTML = `<div class="center"><span class="sf" style="font-size:22px">Recebemos tudo</span>
-  <h1>Seu cockpit está sendo preparado</h1>
-  <p class="mut">Estamos analisando seu Instagram, LinkedIn, Google e as IAs. Quando ficar pronto, ele aparece aqui nesta mesma página. Volte com o mesmo e-mail.</p>
-  <div class="card" style="margin-top:20px"><span class="badge">${st==='failed'?'Precisamos de um ajuste':'Em análise'}</span>
-  <p class="mut" style="margin:12px 0 0">${st==='failed'?'Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.':'Pedidos entram na ordem de chegada.'}</p></div></div>`;
+  app.innerHTML = shell(`${steps(2)}<span class="badge">${st==='failed'?'Precisamos de um ajuste':'Em análise'}</span><h2 style="margin-top:12px">Seu cockpit está sendo preparado</h2>
+  <p class="sub">Estamos analisando seu Instagram, LinkedIn, Google e as IAs. Quando ficar pronto, ele aparece aqui nesta mesma página. Volte com o mesmo e-mail.</p>
+  <p class="sub" style="margin-top:14px">${st==='failed'?'Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.':'Pedidos entram na ordem de chegada.'}</p>`);
 }
 
 const ev = (type, meta={}) => sb.from('events').insert({ customer_id: ctx.cust.id, type, meta });
-const nota = n => Math.max(0, Math.min(100, Number(n)||0));
+const IMG = { instagram:'img/plateia-celular.jpg', linkedin:'img/call.jpg', google:'img/maos-sala.jpg', ias:'img/plateia-tela.jpg' };
+const NM = { instagram:'Instagram', linkedin:'LinkedIn', google:'Google', ias:'IAs' };
+const COL = { instagram:'#E8D3A2', linkedin:'#8FB4E8', google:'#8FD6AA', ias:'#E8A77C' };
 
 function viewCockpit(){
-  const d = ctx.ck.data || {}; const c = d.canais || {};
-  const names = { instagram:'Instagram', linkedin:'LinkedIn', google:'Google', ias:'IAs' };
-  const keys = Object.keys(names).filter(k => c[k]);
+  const d = ctx.ck.data || {}; const c = d.canais || {}; const P = d.pessoa || {};
+  const keys = Object.keys(NM).filter(k => c[k]);
+  const nome = P.nome || ctx.cust.name || 'Seu cockpit';
+  const arq = d.arquetipo || {}; const pp = d.proposta_posicionamento || {}; const pub = d.publico || {};
+  const ph = d.perfil_hoje || {}; const bd = d.bio_e_destaques || {}; const ig = c.instagram || {};
   ev('opened');
-  app.innerHTML = `
-  <p class="mut" style="margin:0">Cockpit Apeiron</p>
-  <h1>${esc(d.pessoa?.nome || ctx.cust.name || 'Seu cockpit')}</h1>
-  <p style="font-size:18px;max-width:720px">${esc(d.resumo?.frase_central)}</p>
-  <div class="grid g4" style="margin:22px 0">
-    <div class="card"><div class="mut">Nota geral</div><b style="font-size:42px;color:var(--gold2)">${nota(d.resumo?.nota_geral)}</b><span class="mut">/100</span>
-    <div class="bar" style="margin-top:10px"><i style="width:${nota(d.resumo?.nota_geral)}%"></i></div></div>
-    <div class="card" style="grid-column:span 2"><div class="mut">Prioridade número 1</div><p style="margin:8px 0 0;font-weight:500">${esc(d.resumo?.prioridade_numero_1)}</p></div>
-    <div class="card"><div class="mut">Arquétipo</div><b style="font-size:22px;color:var(--gold2)">${esc(d.arquetipo?.principal)}</b>${d.arquetipo?.apoio?`<div class="mut">com ${esc(d.arquetipo.apoio)}</div>`:''}</div>
+  document.body.dataset.view = 'cockpit'; document.body.classList.remove('auth-on');
+  const R = (k,r) => 2*Math.PI*r;
+  const radii = [150,120,90,60];
+  const ring = (k,i) => { const r = radii[i], L = R(k,r); return `<g class="ring" data-k="${k}"><circle class="trk" cx="180" cy="180" r="${r}" fill="none" stroke-width="14"/><circle class="arc" cx="180" cy="180" r="${r}" fill="none" stroke="${COL[k]}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-nota(c[k].nota)/100)}" transform="rotate(-90 180 180)"/><circle cx="180" cy="180" r="${r}" fill="none" stroke="transparent" stroke-width="26"/></g>`; };
+  const secs = [['visao','Visão geral'],...(keys.length?[['canais','Canais']]:[]),['publico','Público'],['posicionamento','Posicionamento'],['arquetipo','Arquétipo'],...((bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?[['vitrine','Vitrine']]:[]),['plano','Plano de voo'],['mentoria','Mentoria']];
+  app.className = ''; app.innerHTML = `
+  <div class="shell"><nav class="nav glass" id="nav">${secs.map(([id,t])=>`<a href="#s-${id}" data-s="${id}"><i></i>${t}</a>`).join('')}</nav>
+  <div class="content">
+  <section class="sec" id="s-visao"><div class="hero glass rv">
+    <img src="img/palco-azul.jpg" alt="" aria-hidden="true">
+    <div><span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1><p class="lead">${esc(d.resumo?.frase_central)}</p>
+      <div class="legend">${keys.map(k=>`<button data-go="${k}"><i style="background:${COL[k]}"></i>${NM[k]} <b>${nota(c[k].nota)}</b></button>`).join('')}</div>
+      <p class="mut" style="font-size:12.5px;margin-top:14px">Toque em um anel ou em um canal para abrir os detalhes.</p></div>
+    <div class="orbit"><svg viewBox="0 0 360 360" aria-label="Notas por canal">${keys.map(ring).join('')}</svg>
+      <div class="core"><div>${U.logo(54,'c')}<b data-count="${nota(d.resumo?.nota_geral)}">0</b><small id="coreL">Nota geral</small></div></div></div>
   </div>
-  <div class="tabs" id="tabs">${keys.map(k=>`<button class="tab" data-k="${k}">${names[k]}<b>${nota(c[k].nota)}</b><span class="mut" style="font-weight:400">de 100</span></button>`).join('')}</div>
-  <div id="chan" class="card"></div>
-  <section class="sec"><h2>Arquétipo: <span class="sf">${esc(d.arquetipo?.principal)}</span></h2><div class="card"><p>${esc(d.arquetipo?.justificativa)}</p><p class="mut">Arquétipo é um modelo de marketing para organizar sua imagem. Não é teste psicológico. A explicação de todos os 12 está no PDF.</p></div></section>
-  <section class="sec"><h2>Proposta de posicionamento</h2><div class="grid g2">
-    <div class="card"><div class="mut">Para quem</div><p>${esc(d.publico?.quem)}</p>${(d.publico?.dores||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
-    <div class="card"><div class="mut">Promessa</div><p>${esc(d.proposta_posicionamento?.promessa)}</p>${(d.proposta_posicionamento?.editorias||[]).map(x=>`<span class="chip" title="${esc(x.descricao)}">${esc(x.nome)}</span>`).join('')}</div></div></section>
-  <section class="sec"><h2>Plano de voo</h2><p class="mut">Cada número é uma ação. Quanto mais alto e à direita, mais impacto com menos esforço. Toque para ver e marque como feita.</p>
-  <div class="grid g2"><div class="matrix" id="mx"><span class="ax" style="left:8px;top:6px">Alto impacto</span><span class="ax" style="right:8px;bottom:6px">Mais esforço →</span></div><div class="card" id="pl"></div></div></section>
-  ${d.fontes?.length?`<section class="sec"><h2>Fontes</h2><div class="card">${d.fontes.map(f=>`<div><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></div>`).join('')}</div></section>`:''}
-  <div class="sec"><button class="btn ghost" id="pdf">Abrir o relatório completo (PDF)</button><span id="pdfm" class="mut" style="margin-left:10px"></span></div>
-  <section class="pitch"><span class="sf" style="font-size:20px">Próximo passo</span>
-  <h2 style="margin-top:6px">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2>
-  <p>${esc(d.pitch?.texto)}</p>
-  <p class="mut">Também temos serviço de social media com acompanhamento de mentoria, se você prefere ter alguém executando ao seu lado.</p>
-  <a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(d.pitch?.whatsapp_url || 'https://wa.me/'+APX.whatsapp)}">Falar com Felipe no WhatsApp</a></section>
-  <div id="end" style="height:1px"></div>`;
-  const show = k => {
-    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
-    const x = c[k]; ev('section_view',{k});
-    const crit = (x.criterios||[]).map(r=>`<div class="crit" tabindex="0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tip">${esc(r.comentario)}</div></div>`).join('');
-    let extra = '';
-    if(k==='instagram'){
-      extra += (x.fotos?.length?`<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`:'');
-      extra += x.bio_sugerida?`<h3>Bio sugerida</h3><div class="card" style="background:#0B0B0E">${esc(x.bio_sugerida)}</div>`:'';
-    }
-    if(k==='linkedin'){ extra += x.headline_sugerida?`<h3>Headline sugerida</h3><div class="card" style="background:#0B0B0E">${esc(x.headline_sugerida)}</div>`:''; }
-    if(k==='google'){ extra += (x.resultados?.length?`<h3>Primeira página</h3>${x.resultados.map(r=>`<div class="crit"><span class="badge">${esc(r.posicao)}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="chip ${r.dono==='proprio'?'g':'r'}">${esc(r.dono)}</span></div>`).join('')}`:''); }
-    if(k==='ias'){ extra += (x.assistentes||[]).map(a=>`<div class="card" style="background:#0B0B0E;margin-top:10px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${esc(a.status==='consultado'?'consultado':'não verificado')}</span>${a.status==='consultado'?`<p class="mut">${a.citou_a_pessoa?'Citou você.':'Não citou você.'} ${esc(a.resposta_resumida)}</p>`:''}</div>`).join('') + ((x.o_que_publicar||[]).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
-    $('#chan').innerHTML = `<h2>${names[k]}</h2><div class="grid g2"><div>${crit}<p class="mut" style="font-size:12.5px">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
-      <div><h3 style="margin-top:0">Pontos fortes</h3>${(x.pontos_fortes||[]).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}
-      <h3>Lacunas</h3>${(x.lacunas||[]).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}`;
-    document.querySelectorAll('.crit').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
-  };
-  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.k));
-  if(keys[0]) show(keys[0]);
+  <div class="kpis rv"><div class="kpi glass tilt"><small>Prioridade número 1</small><b style="font-size:20px;line-height:1.35;font-weight:500">${esc(d.resumo?.prioridade_numero_1)}</b></div>
+   <div class="kpi glass tilt"><small>Arquétipo</small><b>${esc(arq.principal||'-')}</b><span class="mut">${arq.apoio||arq.secundario?'com '+esc(arq.apoio||arq.secundario):''}</span></div>
+   <div class="kpi glass tilt"><small>Ações no plano</small><b>${A(d.plano_de_voo).length}</b><span class="mut" id="donek">0 concluídas</span></div></div></section>
 
-  const lv = {baixo:0,medio:1,alto:2}; const plan = d.plano_de_voo || []; const done = JSON.parse(localStorage.getItem('done-'+ctx.cust.id)||'[]');
-  const mx = $('#mx');
-  const pos = p => ({ x: 12 + (lv[p.esforco]??1)*38, y: 88 - (lv[p.impacto]??1)*38 });
-  plan.forEach((p,i)=>{ const b=document.createElement('button'); const q=pos(p); b.className='dot'+(done.includes(i)?' done':''); b.textContent=p.ordem||i+1; b.style.left=(q.x+ (i%3-1)*5)+'%'; b.style.top=(q.y+(Math.floor(i/3)%3-1)*5)+'%'; b.onclick=()=>sel(i); b.dataset.i=i; mx.appendChild(b); });
-  function list(s){ $('#pl').innerHTML = plan.map((p,i)=>`<div class="crit" style="cursor:pointer;${s===i?'background:#17171c;border-radius:12px;padding:12px':''}" data-i="${i}"><label style="display:flex;gap:10px;margin:0;align-items:flex-start;color:var(--ivory);cursor:pointer"><input type="checkbox" style="width:20px;margin-top:4px" data-c="${i}" ${done.includes(i)?'checked':''}><span><b>${p.ordem||i+1}. ${esc(p.acao)}</b><br><span class="mut" style="font-size:13px">${esc(p.canal)} · impacto ${esc(p.impacto)} · esforço ${esc(p.esforco)}</span></span></label></div>`).join('');
-    document.querySelectorAll('[data-c]').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.c; const k=done.indexOf(i); k>=0?done.splice(k,1):done.push(i); localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done)); document.querySelector(`.dot[data-i="${i}"]`).classList.toggle('done',done.includes(i));});
-    document.querySelectorAll('#pl .crit').forEach(el=>el.onclick=e=>{ if(e.target.tagName!=='INPUT') sel(+el.dataset.i); }); }
-  function sel(i){ document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i)); list(i); }
-  list(-1);
+  ${keys.length?`<section class="sec" id="s-canais"><span class="eyebrow">Diagnóstico</span><div class="ctabs" id="ctabs">${keys.map(k=>`<button class="ctab" data-k="${k}"><b>${nota(c[k].nota)}</b>${NM[k]}</button>`).join('')}</div><div id="chan"></div></section>`:''}
+
+  <section class="sec rv" id="s-publico"><div class="banner glass"><img src="img/plateia.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p1')}</span><div class="in"><div><span class="eyebrow">Quem queremos atrair</span><h2>Público e dores</h2></div></div></div>
+    <p style="font-size:17px;max-width:760px">${esc(pub.resumo||pub.quem)}</p>
+    <div class="grid g3">${A(pub.dores).map(x=>{x=O(x);return `<button class="card xc tilt" ><span class="plus">+</span><div class="ic">●</div><h4>${esc(x.titulo)}</h4>${x.texto?`<div class="more">${esc(x.texto)}</div>`:''}</button>`}).join('')}</div>
+    ${A(pub.por_que_importa).length?`<h3>Por que o tema importa</h3><div class="grid g2">${pub.por_que_importa.map(s=>`<div class="card tilt"><div style="font-size:44px;font-weight:600;color:var(--gold2);line-height:1">${esc(s.numero)}</div><p style="margin:8px 0 6px">${esc(s.texto)}</p><span class="mut" style="font-size:12px">${esc(s.fonte)}</span></div>`).join('')}</div>`:''}</section>
+
+  <section class="sec rv" id="s-posicionamento"><div class="banner glass"><img src="img/microfone.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p2')}</span><div class="in"><div><span class="eyebrow">Direção</span><h2>Proposta de posicionamento</h2></div></div></div>
+    <div class="card" style="padding:34px"><span class="eyebrow">Posicionamento</span><h2 style="font-size:clamp(24px,3.6vw,36px);line-height:1.2">${esc(pp.frase||pp.promessa)}</h2>${pp.descricao?`<p style="color:#CFC9BC;font-size:16px">${esc(pp.descricao)}</p>`:''}</div>
+    ${A(pp.pilares).length?`<h3>Os pilares</h3><div class="grid g3">${pp.pilares.map(x=>{x=O(x);return `<div class="card tilt"><div class="ic">${U.logo(24,'pl'+Math.random().toString(36).slice(2,5))}</div><h4 style="margin:0 0 4px">${esc(x.titulo)}</h4><p class="mut" style="margin:0">${esc(x.texto)}</p></div>`}).join('')}</div>`:''}
+    ${A(pp.como_aparece).length?`<h3>Como isso aparece no perfil</h3><div class="grid g2">${pp.como_aparece.map(x=>`<div class="quote"><b>${esc(x.rotulo)}:</b> ${esc(x.texto)}</div>`).join('')}</div>`:''}
+    ${A(pp.editorias).length?`<h3>Editorias</h3>${(()=>{const w=pp.editorias.map(e=>parseFloat(e.percentual)||(100/pp.editorias.length));const cols=['#E8D3A2','#C9A66B','#8FD6AA','#8FB4E8','#E8A77C'];return `<div class="seg" id="seg">${pp.editorias.map((e,i)=>`<button data-i="${i}" style="flex:${w[i]};background:${cols[i%5]}">${esc(e.nome)}${e.percentual?' '+esc(e.percentual):''}</button>`).join('')}</div><div class="card" id="segd" style="margin-top:12px"></div>`})()}`:''}</section>
+
+  <section class="sec rv" id="s-arquetipo"><div class="banner glass"><img src="img/palco.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p3')}</span><div class="in"><div><span class="eyebrow">Personalidade da marca</span><h2>Seu arquétipo</h2></div></div></div>
+    <div class="card arqhero"><div class="pic" id="arqpic">${U.arqArt(arq.principal||'Sábio')}</div><div class="det"><span class="eyebrow">Principal${arq.apoio||arq.secundario?' · apoio: '+esc(arq.apoio||arq.secundario):''}</span><h2 style="font-size:36px;margin:4px 0 10px">${esc(arq.principal)}</h2><p>${esc(arq.justificativa)}</p>${arq.descricao_principal?`<p class="mut">${esc(arq.descricao_principal)}</p>`:''}
+      ${(arq.como_soa||arq.evitar)?`<div style="margin-top:8px">${A(arq.como_soa).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')}${A(arq.evitar).map(t=>`<span class="chip r">evitar: ${esc(t)}</span>`).join('')}</div>`:''}
+      ${A(arq.frases).map(f=>`<div class="quote">${esc(f)}</div>`).join('')}</div></div>
+    <h3>Os 12 arquétipos</h3><p class="mut" style="margin-top:-4px">Toque em um para ver como se posicionar, postar e se vestir. É um modelo de marketing, não um teste psicológico.</p>
+    <div class="rail" id="rail">${(window.APX_CONTENT?.arquetipos||[]).map((a,i)=>`<button class="rc ${U.arqKey(a.nome)===U.arqKey(arq.principal)?'me':''}" data-i="${i}"><div class="p">${U.arqArt(a.nome)}</div><span>${esc(a.nome)}</span></button>`).join('')}</div>
+    <div class="card det" id="arqd" style="margin-top:6px"></div></section>
+
+  ${(bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?`<section class="sec rv" id="s-vitrine"><span class="eyebrow">Vitrine</span><h2>Bio, destaques e ajustes</h2>
+    <div class="grid g2"><div class="glass phone tilt"><div class="avatar">${U.logo(38,'av')}</div><small class="mut">Nome do perfil</small><div style="font-weight:600;font-size:17px">${esc(bd.nome_perfil||P.nome||'')}</div><small class="mut" style="display:block;margin-top:10px">Bio sugerida</small><div style="white-space:pre-line;margin:2px 0 14px">${esc(bd.bio||ig.bio_sugerida)}</div>${bd.link_bio?`<div class="mut" style="font-size:13px">🔗 ${esc(bd.link_bio)}</div>`:''}<button class="btn ghost" id="cp" style="margin-top:14px;padding:9px 18px;font-size:13px">Copiar bio</button></div>
+    <div>${A(bd.destaques||ig.destaques_sugeridos).length?`<h3 style="margin-top:0">Destaques</h3><div class="grid g3">${A(bd.destaques||ig.destaques_sugeridos).map(x=>{x=O(x);return `<div class="card tilt" style="padding:16px"><div class="ic">●</div><b>${esc(x.titulo)}</b>${x.texto?`<p class="mut" style="margin:4px 0 0;font-size:13px">${esc(x.texto)}</p>`:''}</div>`}).join('')}</div>`:''}${bd.foto_perfil?`<p class="mut" style="margin-top:14px">Foto de perfil: ${esc(bd.foto_perfil)}</p>`:''}</div></div>
+    ${A(d.alteracoes).length?`<h3>O que muda no perfil</h3>${d.alteracoes.map(x=>`<button class="card xc tilt" style="margin-bottom:10px;padding:18px 22px"><span class="plus">+</span><h4>${esc(x.item)}</h4><div class="more" style="max-height:0"><div class="cmp"><div class="h"><small>Hoje</small><br>${esc(x.hoje)}</div><div class="n"><small>Como deve ficar</small><br>${esc(x.como_deve_ficar)}</div></div><p style="margin-top:8px">${esc(x.por_que)}</p></div></button>`).join('')}`:''}</section>`:''}
+
+  <section class="sec rv" id="s-plano"><span class="eyebrow">Plano de voo</span><h2>Por onde começar</h2><p class="mut" style="max-width:640px">Cada número é uma ação. Quanto mais para cima e para a esquerda, mais impacto com menos esforço. Toque, filtre e marque o que já fez.</p>
+    <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><b id="pct" style="color:var(--gold2)">0%</b></div>
+    <div class="fl" id="fl"></div>
+    <div class="grid g2"><div class="matrix" id="mx"><span class="quad" style="left:12px;top:8px">Faça primeiro</span><span class="quad" style="right:12px;top:8px">Planeje</span><span class="quad" style="left:12px;bottom:8px">Rápido e útil</span><span class="quad" style="right:12px;bottom:8px">Deixe para depois</span></div><div class="card" id="pl" style="padding:14px"></div></div>
+    ${d.plano?`<div class="grid g3" style="margin-top:16px">${['hoje','semana','mes'].filter(k=>d.plano[k]).map(k=>{const p=d.plano[k];return `<div class="card tilt"><span class="tag">${k==='mes'?'Este mês':k==='semana'?'Esta semana':'Hoje'}</span><h4 style="margin:8px 0">${esc(p.titulo||p.resumo||'')}</h4>${A(p.itens).map(i=>`<div style="margin:6px 0;font-size:14px"><b>${esc(i.negrito)}</b> ${esc(i.texto)}</div>`).join('')}${A(p.semanas).map((w,i)=>`<div style="margin:6px 0;font-size:14px"><b>Semana ${i+1}:</b> ${esc(w.titulo)}</div>`).join('')}</div>`}).join('')}</div>`:''}</section>
+
+  <section class="sec rv" id="s-mentoria"><div class="pitch glass"><img class="bg" src="img/palco-azul.jpg" alt="" aria-hidden="true"><img class="me" src="img/felipe.jpg" alt="Felipe Nogs">
+    <div><span class="eyebrow">Próximo passo</span><h2 style="font-size:clamp(26px,4vw,38px)">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2>
+    <p style="font-size:16.5px;color:#E3DECF">${esc(d.pitch?.texto)}</p><p class="mut">Se você prefere ter alguém executando ao seu lado, também temos serviço de social media com acompanhamento de mentoria.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(d.pitch?.whatsapp_url || 'https://wa.me/'+APX.whatsapp)}">Falar com Felipe no WhatsApp</a><button class="btn ghost" id="pdf">Abrir o relatório completo (PDF)</button></div></div></div>
+    <div style="text-align:center;margin-top:34px;opacity:.7">${U.lockup(26)}</div></section>
+  <div id="end" style="height:1px"></div></div></div>`;
+
+  // contagem e anéis
+  const count = (el,to) => { let t0; const dur=1400; const f=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  document.querySelectorAll('[data-count]').forEach(el=>count(el,+el.dataset.count));
+  setTimeout(()=>document.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.to),150);
+  const coreB = $('.core b'), coreL = $('#coreL'); const baseN = +coreB.dataset.count;
+  document.querySelectorAll('.ring').forEach(r=>{const k=r.dataset.k;
+    r.onmouseenter=()=>{coreB.textContent=nota(c[k].nota);coreL.textContent=NM[k]};
+    r.onmouseleave=()=>{coreB.textContent=baseN;coreL.textContent='Nota geral'};
+    r.onclick=()=>goChan(k);});
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goChan(b.dataset.go));
+
+  // canais
+  function showChan(k){
+    document.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
+    const x = c[k]; ev('section_view',{k});
+    const crit = A(x.criterios).map(r=>`<div class="crit2"><div class="top"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tipx">${esc(r.comentario)}</div></div>`).join('');
+    let extra='';
+    if(k==='instagram'){
+      if(A(ph.metricas).length) extra += `<h3>O perfil hoje</h3><div class="grid g4">${ph.metricas.map(m=>`<div class="card" style="padding:16px"><div style="font-size:28px;font-weight:600;color:var(--gold2)">${esc(m.valor)}</div><div class="mut" style="font-size:13px">${esc(m.rotulo)}</div></div>`).join('')}</div>`;
+      if(A(ph.grade).length) extra += `<h3>O que aparece na grade</h3><div class="grid g3">${ph.grade.map(g=>`<div class="card tilt" style="padding:16px"><b>${esc(g.titulo)}</b><p class="mut" style="margin:4px 0 0;font-size:13px">${esc(g.texto)}</p></div>`).join('')}</div>`;
+      if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
+    }
+    if(k==='linkedin'){ if(x.headline_sugerida) extra += `<h3>Headline sugerida</h3><div class="quote">${esc(x.headline_sugerida)}</div>`; if(x.sobre_sugerido) extra += `<h3>Sobre sugerido</h3><div class="quote" style="white-space:pre-line">${esc(x.sobre_sugerido)}</div>`; }
+    if(k==='google'){ extra += (A(x.resultados).length?`<h3>Primeira página</h3>${x.resultados.map(r=>`<div class="card" style="padding:14px 18px;margin:8px 0"><span class="badge">${esc(r.posicao)}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="chip ${r.dono==='proprio'?'g':'r'}">${r.dono==='proprio'?'seu':r.dono==='homonimo'?'homônimo':'terceiro'}</span></div>`).join('')}`:''); }
+    if(k==='ias'){ extra += `<div class="grid g3" style="margin-top:14px">${A(x.assistentes).map(a=>`<div class="card tilt" style="padding:18px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${a.status==='consultado'?'consultado':'não verificado'}</span>${a.status==='consultado'?`<p class="mut" style="margin:8px 0 0;font-size:13.5px">${a.citou_a_pessoa?'Citou você. ':'Não citou você. '}${esc(a.resposta_resumida)}</p>`:''}</div>`).join('')}</div>`+(A(x.o_que_publicar).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
+    $('#chan').innerHTML = `<div class="banner glass"><img src="${IMG[k]}" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'cb'+k)}</span><div class="in"><div><h2>${NM[k]}</h2>${x.leitura?`<p style="margin:6px 0 0;color:#DAD4C6;max-width:560px">${esc(x.leitura)}</p>`:''}</div><div style="font-size:54px;font-weight:600;color:var(--gold2);line-height:1">${nota(x.nota)}<span class="mut" style="font-size:16px">/100</span></div></div></div>
+      <div class="grid g2"><div class="card"><h3 style="margin-top:0">Critérios</h3>${crit}<p class="mut" style="font-size:12.5px;margin:10px 0 0">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
+      <div class="card"><h3 style="margin-top:0">Pontos fortes</h3>${A(x.pontos_fortes).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}<h3>Lacunas</h3>${A(x.lacunas).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}`;
+    document.querySelectorAll('.crit2').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+    bindInteractive($('#chan'));U.termify($('#chan'));
+  }
+  function goChan(k){ showChan(k); $('#s-canais').scrollIntoView({behavior:'smooth'}); }
+  document.querySelectorAll('.ctab').forEach(t=>t.onclick=()=>showChan(t.dataset.k));
+  if(keys[0]) showChan(keys[0]);
+
+  // editorias
+  if(A(pp.editorias).length){ const show=i=>{const e=pp.editorias[i];$('#segd').innerHTML=`<b>${esc(e.nome)}</b>${e.percentual?` <span class="tag">${esc(e.percentual)} do feed</span>`:''}<p class="mut" style="margin:6px 0 0">${esc(e.descricao)}</p>`;document.querySelectorAll('#seg button').forEach((b,j)=>b.classList.toggle('on',j===i))};document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0); }
+
+  // arquétipos
+  const lib = window.APX_CONTENT?.arquetipos||[];
+  const showArq = i => { const a=lib[i]; if(!a) return; document.querySelectorAll('.rc').forEach((b,j)=>b.classList.toggle('on',j===i));
+    $('#arqd').innerHTML=`<div class="arqhero" style="grid-template-columns:170px 1fr"><div class="pic" style="aspect-ratio:1;border-radius:20px;overflow:hidden">${U.arqArt(a.nome)}</div><div><h3 style="margin:0 0 8px">${esc(a.nome)}</h3><dl><div><dt>Essência</dt><dd>${esc(a.essencia)}</dd></div><div><dt>Como se posicionar</dt><dd>${esc(a.posicionamento)}</dd></div><div><dt>Como postar</dt><dd>${esc(a.postar)}</dd></div><div><dt>Como se vestir</dt><dd>${esc(a.vestir)}</dd></div></dl></div></div>`; };
+  document.querySelectorAll('.rc').forEach(b=>b.onclick=()=>showArq(+b.dataset.i));
+  const mi = Math.max(0,lib.findIndex(a=>U.arqKey(a.nome)===U.arqKey(arq.principal))); showArq(mi);
+  const mine = document.querySelector('.rc.me'); if(mine) $('#rail').scrollLeft = mine.offsetLeft - 20;
+
+  // vitrine
+  const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard?.writeText(bd.bio||ig.bio_sugerida||'').then(()=>{cp.textContent='Copiado';setTimeout(()=>cp.textContent='Copiar bio',1800)}).catch(()=>{})};
+
+  // plano de voo
+  const plan = A(d.plano_de_voo); const lv={baixo:0,medio:1,alto:2}; let done=[]; try{done=JSON.parse(localStorage.getItem('done-'+ctx.cust.id)||'[]')}catch(e){}
+  let filt='Todos',selI=-1; const chans=['Todos',...new Set(plan.map(p=>p.canal).filter(Boolean))];
+  const mx=$('#mx');
+  const draw=()=>{ mx.querySelectorAll('.dot').forEach(x=>x.remove());
+    plan.forEach((p,i)=>{const b=document.createElement('button');const vis=filt==='Todos'||p.canal===filt;b.className='dot'+(done.includes(i)?' done':'')+(selI===i?' sel':'')+(vis?'':' dim');b.textContent=p.ordem||i+1;
+      b.style.left=(14+(lv[p.esforco]??1)*36+((i%3)-1)*4)+'%';b.style.top=(84-(lv[p.impacto]??1)*34+((Math.floor(i/3)%3)-1)*5)+'%';b.title=p.acao;b.onclick=()=>{selI=i;draw();list()};mx.appendChild(b)});
+    $('#fl').innerHTML=chans.map(x=>`<button class="${x===filt?'on':''}" data-f="${esc(x)}">${esc(x)}</button>`).join('');
+    document.querySelectorAll('#fl button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;draw();list()});
+    const pc=plan.length?Math.round(done.length/plan.length*100):0;$('#pbar').style.width=pc+'%';$('#pct').textContent=pc+'%';$('#donek').textContent=done.length+' concluída'+(done.length===1?'':'s'); };
+  const list=()=>{ $('#pl').innerHTML=plan.map((p,i)=>({p,i})).filter(({p})=>filt==='Todos'||p.canal===filt).map(({p,i})=>`<div class="item ${selI===i?'sel':''}" data-i="${i}"><input type="checkbox" data-c="${i}" ${done.includes(i)?'checked':''}><span><b>${esc(p.ordem||i+1)}. ${esc(p.acao)}</b><br><span class="mut" style="font-size:13px">${esc(p.canal)} · impacto ${esc(p.impacto)} · esforço ${esc(p.esforco)}</span></span></div>`).join('');
+    document.querySelectorAll('#pl .item').forEach(el=>el.onclick=e=>{if(e.target.tagName==='INPUT')return;selI=+el.dataset.i;draw();list()});
+    document.querySelectorAll('#pl [data-c]').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.c,k=done.indexOf(i);k>=0?done.splice(k,1):done.push(i);try{localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done))}catch(e){}draw()}); };
+  draw();list();
+
+  // interações gerais
+  function bindInteractive(root){
+    root.querySelectorAll('.xc').forEach(x=>x.onclick=()=>x.classList.toggle('open'));
+    root.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*7+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
+  }
+  bindInteractive(document);
+  U.termify(document.querySelector('.content'),{skip:'h1,h2,h3,.eyebrow,.nav,button,a,.no-term,svg,.tag,.chip,.badge,.legend,.ctabs,#chan,.rail,#arqd,#pl,.logo-wm'});
+  document.querySelectorAll('.xc .more').forEach(m=>{}); 
+
+  // revelar e navegação ativa
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  const links=[...document.querySelectorAll('#nav a')];
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on','s-'+l.dataset.s===e.target.id))}}),{rootMargin:'-35% 0px -55% 0px'});
+  document.querySelectorAll('.sec').forEach(el=>io2.observe(el));
+  links.forEach(l=>l.onclick=e=>{e.preventDefault();document.getElementById('s-'+l.dataset.s).scrollIntoView({behavior:'smooth'})});
 
   $('#wa').onclick = () => ev('whatsapp_click');
   new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ ev('scroll_end'); o.disconnect(); } },{threshold:1}).observe($('#end'));
