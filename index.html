@@ -84,23 +84,33 @@ function viewIntake(){
   <label>Como as pessoas te encontram no Google?</label>
   <input id="g" required placeholder="Ex.: Julia Freire, dentista em Porto Alegre">
   <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplo: "Paulo Souza, mentor de finanças em São Paulo".</small>
-  <label>Prints do seu perfil do Instagram (opcional)</label>
-  <input id="files" type="file" accept="image/*" multiple>
-  <small class="hint">Instagram e LinkedIn limitam a leitura automática. Prints do perfil e dos últimos posts deixam a análise mais precisa.</small>
+  <label>Prints do seu perfil do Instagram</label>
+  <input id="files" type="file" accept="image/*" multiple required>
+  <small class="hint">Obrigatório. Envie de 1 a 6 imagens: a tela inicial do perfil (bio e destaques), a grade de posts e, se puder, 2 ou 3 posts com número de curtidas e comentários visível. É com elas que mostramos o que está funcionando e o que melhorar.</small>
+  <label>Print do seu perfil do LinkedIn <span id="liopt">(obrigatório se você informou o link)</span></label>
+  <input id="lifiles" type="file" accept="image/*" multiple>
+  <small class="hint">Tela do topo do perfil (foto, título e sobre). O LinkedIn bloqueia a leitura automática, então o print é o que garante a análise.</small>
   <button class="btn">Enviar e gerar meu cockpit</button><div id="m"></div></form>`,{wide:true});
   $('#f').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button.btn'); b.disabled = true;
     try{
-      const paths = [];
-      for(const f of [...$('#files').files].slice(0,8)){
-        const p = `${ctx.cust.id}/${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
-        const { error } = await sb.storage.from('intake').upload(p, f);
-        if(!error) paths.push(p);
-      }
-      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), publico_alvo:$('#pub').value.trim(), oferta:$('#oferta').value.trim(), prints:paths }});
+      const ig = [...$('#files').files], lk = [...$('#lifiles').files];
+      const bad = [...ig, ...lk].find(f => !/^image\//.test(f.type) || f.size > 8*1024*1024);
+      if(!ig.length){ throw new Error('Envie pelo menos 1 print do Instagram.'); }
+      if($('#li').value.trim() && !lk.length){ throw new Error('Envie 1 print do LinkedIn, ou deixe o link do LinkedIn em branco.'); }
+      if(bad){ throw new Error('Cada print deve ser uma imagem de até 8 MB.'); }
+      const up = async (list, tag) => { const out = [];
+        for(const f of list.slice(0,6)){
+          const p = `${ctx.cust.id}/${tag}-${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
+          const { error } = await sb.storage.from('intake').upload(p, f);
+          if(error) throw new Error('Falha ao enviar um print. Tente de novo.'); out.push(p);
+        } return out; };
+      const pIg = await up(ig, 'ig'), pLi = await up(lk, 'li');
+      const paths = [...pIg, ...pLi];
+      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), publico_alvo:$('#pub').value.trim(), oferta:$('#oferta').value.trim(), prints:paths, prints_instagram:pIg, prints_linkedin:pLi }});
       if(error) throw error;
       boot();
-    }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
+    }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">${esc(err && err.message && !/^(\{|\[)/.test(err.message) && err.message.length<120 ? err.message : 'Não foi possível enviar agora. Tente de novo em instantes.')}</div>`; }
   };
 }
 function viewWaiting(){
