@@ -33,11 +33,11 @@ async function boot(){
   if(!session) return viewLogin();
   $('#out').style.display = '';
   $('#wm').textContent = session.user.email;
-  const { data: cust } = await sb.from('customers').select('*').maybeSingle();
+  const { data: cust } = await sb.from('customers').select('*').eq('email', (session.user.email||'').toLowerCase()).maybeSingle();
   if(!cust) return viewNoCustomer(session.user.email);
   ctx.cust = cust;
-  const { data: ck } = await sb.from('cockpits').select('*').maybeSingle();
-  const { data: it } = await sb.from('intakes').select('*').maybeSingle();
+  const { data: ck } = await sb.from('cockpits').select('*').eq('customer_id', cust.id).maybeSingle();
+  const { data: it } = await sb.from('intakes').select('*').eq('customer_id', cust.id).maybeSingle();
   ctx.ck = ck; ctx.it = it;
   if(!it) return viewIntake();
   if(ck && ck.status === 'ready') return viewCockpit();
