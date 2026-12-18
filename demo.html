@@ -380,7 +380,7 @@ function viewCockpit(){
 
   $('#wa').onclick = () => ev('whatsapp_click');
   new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ ev('scroll_end'); o.disconnect(); } },{threshold:1}).observe($('#end'));
-  $('#pdf').onclick = () => { window.open('pdf.html','_blank'); };
+  $('#pdf').onclick = () => { alert('No exemplo o PDF não está disponível. Na sua área ele é gerado com os seus dados.'); };
 }
 boot();
 </script><div style="position:fixed;left:14px;bottom:12px;z-index:99;font:500 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E8D3A2;background:rgba(10,10,12,.75);border:1px solid rgba(232,211,162,.4);padding:6px 10px;border-radius:999px;pointer-events:none">Exemplo ilustrativo · dados fictícios</div></body></html>
