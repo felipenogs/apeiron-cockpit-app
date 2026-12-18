@@ -232,7 +232,7 @@ function viewCockpit(){
   <div class="shell"><nav class="nav glass" id="nav">${secs.map(([id,t])=>`<a href="#s-${id}" data-s="${id}"><i></i>${t}</a>`).join('')}</nav>
   <div class="content">
   <section class="sec" id="s-visao"><div class="hero glass rv">
-    <img src="img/palco-azul.jpg" alt="" aria-hidden="true">
+    <img src="img/conceito.jpg" alt="" aria-hidden="true">
     <div><span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1><p class="lead">${esc(d.resumo?.frase_central)}</p>
       <div class="legend">${keys.map(k=>`<button data-go="${k}"><i style="background:${COL[k]}"></i>${NM[k]} <b>${nota(c[k].nota)}</b></button>`).join('')}</div>
       <p class="mut" style="font-size:12.5px;margin-top:14px">Toque em um anel ou em um canal para abrir os detalhes.</p></div>

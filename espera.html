@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista de espera | Posicionamento Digital, Apeiron Lab</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="theme-color" content="#060608">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#060608;color:#EFEAE0;font-family:Poppins,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 18px;position:relative;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:url(img/conceito.jpg) center/cover;opacity:.55}
+.bg:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 40%,rgba(6,6,8,.35),rgba(6,6,8,.9))}
+.card{position:relative;width:100%;max-width:480px;border-radius:28px;padding:36px 32px;background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(239,234,224,.18);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lg{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#E8D3A2;font-weight:500}
+.lg svg{width:34px;height:34px}
+h1{font-weight:500;font-size:30px;line-height:1.15;margin:22px 0 10px;letter-spacing:-.01em}
+h1 em{font-family:'Bodoni Moda',serif;color:#E8D3A2;font-weight:500}
+p.s{color:#CFC9BB;font-size:15px;line-height:1.6;font-weight:300}
+label{display:block;font-size:13px;color:#CFC9BB;margin:18px 0 6px}
+input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(239,234,224,.22);background:rgba(6,6,8,.55);color:#EFEAE0;font:400 16px Poppins,sans-serif;outline:none}
+input:focus{border-color:#E8D3A2;box-shadow:0 0 0 3px rgba(232,211,162,.18)}
+button{margin-top:24px;width:100%;padding:16px;border:0;border-radius:999px;background:linear-gradient(135deg,#EBD8AA,#C9A66B);color:#0A0A0B;font:600 16px Poppins,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(201,166,107,.35)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+.err{margin-top:14px;font-size:14px;color:#ffb4a8}
+.note{margin-top:16px;font-size:12px;color:#A8A398;line-height:1.5}
+.ok{text-align:center;padding:12px 0}.ok b{display:block;font-size:22px;font-weight:500;margin:14px 0 8px}
+.ck{width:58px;height:58px;border-radius:50%;margin:0 auto;border:1.5px solid #E8D3A2;display:flex;align-items:center;justify-content:center}
+.ck svg{width:26px;height:26px}
+a{color:#E8D3A2}
+.bar{margin:0 0 18px;padding:10px 14px;border-radius:14px;border:1px solid rgba(232,211,162,.35);background:rgba(232,211,162,.08);font-size:13px;color:#E8D3A2}
+</style></head><body><div class="bg"></div>
+<main class="card" id="c">
+<div class="lg"><svg viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="14" fill="none" stroke="#EFEAE0" stroke-opacity=".6" stroke-width=".9"/><ellipse cx="20" cy="20" rx="14" ry="5.8" transform="rotate(-28 20 20)" fill="none" stroke="url(#g)" stroke-width="1.5"/><circle cx="20" cy="20" r="4.4" fill="url(#g)"/><circle cx="32" cy="13" r="1.5" fill="#EFEAE0"/></svg>Apeiron Lab</div>
+<div id="v"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const sb=supabase.createClient(APX.url,APX.key);const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function open_(){try{const {data}=await sb.rpc('capacity');return data}catch(e){return null}}
+(async()=>{const cap=await open_();const abertas=cap&&cap.open===true;
+$('#v').innerHTML=`<h1>As vagas deste mês <em>acabaram.</em></h1>
+<p class="s">Entre na lista de espera e avisamos você pelo WhatsApp e pelo e-mail assim que abrirmos novas vagas do Posicionamento Digital.</p>
+${abertas?'<div class="bar" style="margin-top:18px">Boa notícia: há vagas abertas agora. <a href="lp/">Ver a página de vendas</a>.</div>':''}
+<form id="f" novalidate><label for="n">Nome</label><input id="n" autocomplete="name" required>
+<label for="e">E-mail</label><input id="e" type="email" autocomplete="email" required>
+<label for="w">WhatsApp com DDD</label><input id="w" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 99999-9999" required>
+<button id="b">Quero ser avisado</button><div id="m"></div>
+<p class="note">Usamos esses dados só para avisar sobre a abertura das vagas. Não enviamos spam.</p></form>`;
+$('#f').onsubmit=async ev=>{ev.preventDefault();const n=$('#n').value.trim(),e=$('#e').value.trim(),w=$('#w').value.trim();const m=$('#m');m.innerHTML='';
+ if(n.length<2)return m.innerHTML='<div class="err">Informe seu nome.</div>';
+ if(!/^\S+@\S+\.\S+$/.test(e))return m.innerHTML='<div class="err">Confira o e-mail.</div>';
+ if(w.replace(/\D/g,'').length<10)return m.innerHTML='<div class="err">Informe o WhatsApp com DDD.</div>';
+ $('#b').disabled=true;$('#b').textContent='Enviando...';
+ const {error}=await sb.rpc('join_waitlist',{p_email:e,p_name:n,p_phone:w});
+ if(error){$('#b').disabled=false;$('#b').textContent='Quero ser avisado';return m.innerHTML='<div class="err">Não foi possível salvar agora. Tente de novo em instantes.</div>'}
+ $('#v').innerHTML=`<div class="ok"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>Você está na lista, ${esc(n.split(' ')[0])}.</b><p class="s">Assim que abrirmos novas vagas, avisamos pelo WhatsApp e pelo e-mail ${esc(e)}.</p></div>`}})();
+</script></body></html>

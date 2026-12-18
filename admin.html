@@ -85,7 +85,7 @@ async function remind(r,act,msg){
 const NAV=[['painel','Painel','◔'],['clientes','Clientes','☰'],['espera','Lista de espera','⏳'],['config','Configurações','⚙']];
 function render(){
   const D=S.data;
-  $('#app').innerHTML=`<div class="adm"><nav class="nav glass">${NAV.map(([id,t,ic])=>`<a href="#" data-v="${id}" class="${S.view===id?'on':''}"><i>${ic}</i>${t}${id==='espera'&&D.wl.length?` <em>${D.wl.length}</em>`:''}</a>`).join('')}</nav><div class="admc" id="admc"></div></div><div id="dr"></div>`;
+  $('#app').innerHTML=`<div class="adm"><nav class="nav glass">${NAV.map(([id,t,ic])=>`<a href="#" data-v="${id}" class="${S.view===id?'on':''}"><i>${ic}</i>${t}${id==='espera'&&D.wl.filter(w=>!w.notified_at).length?` <em>${D.wl.filter(w=>!w.notified_at).length}</em>`:''}</a>`).join('')}</nav><div class="admc" id="admc"></div></div><div id="dr"></div>`;
   document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{e.preventDefault();S.view=a.dataset.v;S.sel=null;render()});
   ({painel,clientes,espera,config})[S.view]();
 }
@@ -117,36 +117,62 @@ function prio(r){
   if(!o)return null;if(!o.msg){const a=nextAction(r);if(!a)return null;o.msg=a.msg}
   o.s+=Math.min(9,hrs(T[0])/24);return o;
 }
+function monthKey(d){return new Date(d).toLocaleString('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit'}).slice(0,7)}
+const dayKey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+function modeInfo(cap){const m=cap.mode||'auto';
+  if(m==='on')return{on:true,t:'Lista de espera ligada',d:'Ligada por você. A página de vendas leva para a lista de espera.'};
+  if(m==='off')return{on:false,t:'Vendas abertas',d:'Lista de espera desligada por você, mesmo com o limite alcançado.'};
+  return cap.reached?{on:true,t:'Lista de espera ligada (limite alcançado)',d:'Ativada automaticamente: o limite do mês foi atingido.'}:{on:false,t:'Vendas abertas',d:'Se o limite do mês for atingido, a lista de espera liga sozinha.'}}
 function painel(){
-  const D=S.data,R=D.rows;const J=journey(R);
-  const receita=R.reduce((s,r)=>s+(Number(r.order_value)||0),0);
-  const endwa=J.cnt[0]?Math.round(J.cnt[5]/J.cnt[0]*100):0;
-  const call=R.map(r=>({r,o:prio(r)})).filter(x=>x.o).sort((a,b)=>b.o.s-a.o.s).slice(0,5);
-  const small=R.length<5;
-  let verdict;
-  if(!R.length)verdict=`<h2>Sem compras ainda</h2><p class="mut">Quando entrarem as primeiras, esta leitura mostra em que etapa as pessoas travam e quem chamar primeiro.</p>`;
-  else if(!J.worst)verdict=`<h2>Ninguém travado agora</h2><p class="mut">Todos os ${R.length} compradores avançaram até a última etapa registrada. Acompanhe os próximos.</p>`;
-  else{const w=J.worst,a=JSTEPS[w.i][0],b=JSTEPS[w.i+1][0];verdict=`<span class="eyebrow" style="color:#ff9d8f">Maior vazamento</span><h2>${w.stuck.length} de ${w.ent} ${w.ent===1?'pessoa parou':'pessoas pararam'} entre “${a}” e “${b}”</h2><p class="mut">${Math.round(w.rate*100)}% passam dessa etapa e quem ficou está parado, em média, há ${fmtH(w.wait)}. ${w.who==='operação'?'<b>Depende de você.</b>':'<b>Depende do cliente.</b>'} ${w.tip}</p>`}
+  const D=S.data,all=D.rows,R=all.filter(r=>!r.is_test),cap=D.cap,mi=modeInfo(cap);
+  const mk=monthKey(Date.now());const prev=(()=>{const d=new Date();d.setMonth(d.getMonth()-1);return monthKey(d)})();
+  const when=r=>r.purchased_at||r.created_at;
+  const mes=R.filter(r=>monthKey(when(r))===mk),ant=R.filter(r=>monthKey(when(r))===prev);
+  const rec=a=>a.reduce((t,r)=>t+(Number(r.order_value)||0),0);
+  const recM=rec(mes),recA=rec(ant);const comVal=mes.filter(r=>Number(r.order_value)>0);const ticket=comVal.length?recM/comVal.length:0;
+  const pronto=R.filter(r=>r.ck&&r.ck.status==='ready').length;
+  const abriu=R.filter(r=>r.ev.some(e=>e.type==='opened')).length;
+  const dl=(a,b)=>b?Math.round((a-b)/b*100):null;
+  const dMes=dl(mes.length,ant.length);
+  const delta=(v)=>v==null?'<small class="dl">sem mês anterior</small>':`<small class="dl ${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${Math.abs(v)}% vs mês passado</small>`;
+  // grupos
+  const G=[['Aguardando formulário',r=>r.stage==='paid','#E8D3A2'],['Em análise',r=>['intake_done','processing'].includes(r.stage),'#8FB4E8'],['Pronto, ainda não abriu',r=>r.stage==='ready','#B5D96B'],['Já abriu o cockpit',r=>['opened','read_all','pdf_downloaded'].includes(r.stage),'#6FC7B8'],['Falou no WhatsApp',r=>r.stage==='contacted','#25D366']].map(([t,f,c])=>({t,c,n:R.filter(f).length,f}));
+  const tot=R.length||1;
+  // atenção
+  const ate=[];
+  const sf=R.filter(r=>r.stage==='paid'&&hrs(when(r))>24);if(sf.length)ate.push([sf.length>1?`${sf.length} compraram e não preencheram o formulário há mais de 24 h`:'1 comprou e não preencheu o formulário há mais de 24 h','paid']);
+  const fila=R.filter(r=>['intake_done','processing'].includes(r.stage)&&hrs(r.it?.submitted_at||when(r))>1);if(fila.length)ate.push([`${fila.length} ${fila.length>1?'cockpits esperam':'cockpit espera'} na fila há mais de 1 h`,'processing']);
+  const sa=R.filter(r=>r.stage==='ready'&&hrs(r.ck?.issued_at)>48);if(sa.length)ate.push([`${sa.length} ${sa.length>1?'cockpits prontos não foram abertos':'cockpit pronto não foi aberto'} há mais de 48 h`,'ready']);
+  if(D.wl.filter(w=>!w.notified_at).length)ate.push([`${D.wl.filter(w=>!w.notified_at).length} na lista de espera ainda sem aviso`,'__espera']);
+  // gráfico 30 dias
+  const days=[];for(let k=29;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push(dayKey(d))}
+  const cnt=Object.fromEntries(days.map(d=>[d,0]));R.forEach(r=>{const k=dayKey(when(r));if(k in cnt)cnt[k]++});const mx=Math.max(1,...Object.values(cnt));const tot30=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const bars=days.map((d,i)=>{const v=cnt[d],h=Math.max(v?6:2,v/mx*100);return `<div class="bc" title="${d.split('-').reverse().slice(0,2).join('/')}: ${v} compra${v===1?'':'s'}"><i style="height:${h}%;${v?'':'opacity:.25'}"></i>${i%5===0?`<span>${d.slice(8)}/${d.slice(5,7)}</span>`:''}</div>`}).join('');
+  // uf e pagamento
   const uf={};R.forEach(r=>{const k=r.ph?(r.ph.uf||(r.ph.label==='Exterior'?'Exterior':'?')):'—';uf[k]=(uf[k]||0)+1});
-  const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]).slice(0,8);const mu=Math.max(1,...ufs.map(x=>x[1]));
-  const pay={};R.forEach(r=>{const k=r.payment_method||'n';pay[k]=(pay[k]||0)+1});const tot=R.length||1;let acc=0;
+  const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]).slice(0,5);const mu=Math.max(1,...ufs.map(x=>x[1]));
+  const pay={};R.forEach(r=>{const k=r.payment_method||'n';pay[k]=(pay[k]||0)+1});let acc=0;
   const cone=Object.entries(pay).map(([k,v])=>{const a=acc/tot*360;acc+=v;return `${PAYC[k]||'#3a372f'} ${a}deg ${acc/tot*360}deg`}).join(',')||'#3a372f 0 360deg';
-  const rec=D.ev.slice(0,8).map(e=>({e,r:R.find(r=>r.id===e.customer_id)})).filter(x=>x.r);
-  const lbl={opened:'abriu o cockpit',scroll_end:'leu até o fim',pdf_download:'abriu o guia em PDF',whatsapp_click:'clicou no WhatsApp',section_view:'viu '+'uma seção'};
-  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Visão geral</span><h1 style="margin:0">Conversão dos leads</h1></div></div>
-  <div class="glass verdict">${verdict}${small&&R.length?`<p class="mut" style="font-size:12px;margin:10px 0 0">Poucos dados ainda (${R.length} ${R.length===1?'comprador':'compradores'}). Leia como indicação, não como tendência.</p>`:''}</div>
-  <div class="gd2"><div class="glass pn"><h3>Jornada do comprador</h3><div class="jr">${JSTEPS.map(([t,sub],i)=>{const tt=J.tr[i];const pct=J.cnt[0]?J.cnt[i]/J.cnt[0]*100:0;
-    return `<div class="js"><div class="jn"><b>${J.cnt[i]}</b></div><div class="jb"><div class="jt"><span>${t}</span><small>${sub}</small></div><div class="bar"><i style="width:${pct}%;background:${i===5?'#25D366':'linear-gradient(90deg,#8a6b2c,#E8D3A2)'}"></i></div></div></div>
-    ${tt?`<div class="jx ${J.worst&&J.worst.i===i?'bad':''}"><span class="arw">↓</span><span class="pc">${tt.ent?Math.round(tt.rate*100):0}% avançam</span>${tt.stuck.length?`<span class="st">${tt.stuck.length} parado${tt.stuck.length>1?'s':''} há ${fmtH(tt.wait)}</span><span class="who ${tt.who==='operação'?'op':''}">${tt.who==='operação'?'depende de você':'depende do cliente'}</span>`:'<span class="ok">sem ninguém parado</span>'}${tt.stuck.slice(0,4).map(r=>`<button class="chip" data-r="${r.id}">${E(firstName(r))}</button>`).join('')}</div>`:''}`}).join('')}</div>
-    <p class="mut" style="font-size:12px;margin:10px 0 0">Cada degrau conta quem chegou àquela etapa ou além. Clique no nome para abrir a ficha.</p></div>
-   <div class="glass pn"><h3>Chamar primeiro ${call.length?`<span class="bdg gold">${call.length}</span>`:''}</h3>${call.length?call.map(({r,o},k)=>`<div class="at call"><div class="rk">${k+1}</div><div style="flex:1;min-width:0"><b class="tr">${E(r.name||r.email)}</b><span class="mut">${E(o.why)}</span></div><button class="btn wa sm" data-r="${r.id}" data-m="${k}">Chamar</button></div>`).join(''):'<p class="mut">Ninguém para chamar agora. Quem já recebeu contato nas últimas 48 h fica fora desta lista.</p>'}<p class="mut" style="font-size:12px;margin:10px 0 0">Ordem por proximidade da venda: quem pediu contato, quem leu até o fim, entregas atrasadas e depois quem parou antes.</p></div></div>
-  <div class="kp">${[['Compras',R.length,'',''],['Receita informada',brl(receita)||'R$ 0','soma dos pedidos cadastrados',''],['Compra até WhatsApp',endwa+'%',J.cnt[5]+' de '+J.cnt[0]+' pessoas','#25D366']].map(([t,v,s,c])=>`<div class="glass kc tilt"><small>${t}</small><b style="${c?`color:${c}`:''}">${v}</b><span>${s}</span></div>`).join('')}
-   <div class="glass kc tilt"><small>Análises no mês</small><div class="vag"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#E8D3A2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${Math.min(100,(D.cap.used/(D.cap.limit||30))*97.4)} 97.4" transform="rotate(-90 18 18)"/></svg><b>${D.cap.used}/${D.cap.limit}</b></div></div></div>
-  <div class="gd3"><div class="glass pn"><h3>Onde estão (pelo DDD)</h3>${ufs.length?ufs.map(([k,v])=>`<div class="fn static"><span>${k==='—'?'Sem telefone':k==='Exterior'?'Exterior':UFN[k]?UFN[k]:'DDD ?'}</span><div class="bar"><i style="width:${v/mu*100}%"></i></div><b>${v}</b></div>`).join(''):'<p class="mut">Sem dados.</p>'}<p class="mut" style="font-size:12px;margin:8px 0 0">O DDD indica a região do telefone cadastrado, não necessariamente onde a pessoa mora.</p></div>
-   <div class="glass pn"><h3>Forma de pagamento</h3><div class="dn"><div class="donut" style="background:conic-gradient(${cone})"><span>${R.length}</span></div><div>${Object.entries(pay).map(([k,v])=>`<div class="lg"><i style="background:${PAYC[k]||'#3a372f'}"></i>${PAY[k]||'Não informado'} <b>${v}</b></div>`).join('')}</div></div></div>
-   <div class="glass pn"><h3>Atividade recente</h3>${rec.length?rec.map(({e,r})=>`<button class="fn static ac" data-r="${r.id}"><span class="tr">${E(r.name||r.email)}</span><em>${lbl[e.type]||e.type}</em><small>${ago(e.created_at)}</small></button>`).join(''):'<p class="mut">Sem atividade ainda.</p>'}</div></div>`;
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=ev=>{const r=R.find(x=>x.id===b.dataset.r);if(b.classList.contains('wa')){const o=prio(r);remind(r,{key:'conv'},(o&&o.msg)||(nextAction(r)||{}).msg||'')}else{S.view='clientes';render();drawer(r.id)}});
-  tilt();
+  const last=R.slice(0,8);
+  const usedPct=Math.min(100,Math.round((cap.used/(cap.limit||1))*100));
+  const kpis=[['Compras no mês',mes.length,delta(dMes)],['Receita no mês',brl(recM)||'R$ 0,00',delta(dl(recM,recA))],['Ticket médio',ticket?brl(ticket):'R$ 0,00',`<small class="dl">${comVal.length} com valor informado</small>`],['Cockpits entregues',pronto,`<small class="dl">${R.length?Math.round(pronto/R.length*100):0}% dos clientes</small>`],['Abriram o cockpit',abriu,`<small class="dl">${pronto?Math.round(abriu/pronto*100):0}% dos entregues</small>`],['Lista de espera',D.wl.length,`<small class="dl">${D.wl.filter(w=>!w.notified_at).length} sem aviso</small>`]];
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Painel</span><h1 style="margin:0">Visão geral</h1></div><span class="mut" style="font-size:13px">${R.length} ${R.length===1?'cliente':'clientes'} no total</span></div>
+  <div class="glass cap ${mi.on?'full':''}"><div class="cp1"><span class="sdot"></span><div><b>${mi.t}</b><small class="mut">${mi.d}</small></div></div>
+   <div class="cp2"><div class="cpt"><span>Vagas do mês</span><b>${cap.used} de ${cap.limit}</b></div><div class="bar big"><i style="width:${usedPct}%"></i></div></div>
+   <button class="btn ghost sm" id="gc">Ajustar</button></div>
+  <div class="kp6">${kpis.map(([t,v,x])=>`<div class="glass kc2"><small>${t}</small><b>${v}</b>${x}</div>`).join('')}</div>
+  <div class="gd4"><div class="glass pn"><div class="ph2"><h3>Compras nos últimos 30 dias</h3><span class="mut">${tot30} no período</span></div><div class="bch">${bars}</div></div>
+   <div class="glass pn"><h3>Situação dos clientes</h3><div class="stk">${G.map(g=>g.n?`<i style="width:${g.n/tot*100}%;background:${g.c}" title="${g.t}: ${g.n}"></i>`:'').join('')||'<i style="width:100%;background:#2a2720"></i>'}</div>
+    ${G.map(g=>`<button class="fn st" data-g="${G.indexOf(g)}"><span><i class="sw" style="background:${g.c}"></i>${g.t}</span><b>${g.n}</b></button>`).join('')}</div></div>
+  <div class="gd4"><div class="glass pn"><h3>Precisam de atenção</h3>${ate.length?ate.map(([t,k],i)=>`<button class="fn at2" data-a="${k}"><span>${t}</span><em>ver →</em></button>`).join(''):'<p class="mut" style="margin:0">Nada pendente agora.</p>'}</div>
+   <div class="glass pn"><h3>Últimos clientes</h3>${last.length?`<div class="tb">${last.map(r=>{const st=STAGES[r.stage];return `<button class="trw" data-r="${r.id}"><span class="tn"><b class="tr">${E(r.name||'(sem nome)')}</b><small class="mut tr">${E(r.email)}</small></span><span class="bd" style="--c:${st[1]}">${st[0]}</span><span class="mut tl">${r.ph?.uf||'—'}</span><span class="tv">${brl(r.order_value)||'—'}</span><small class="mut">${ago(when(r))}</small></button>`}).join('')}</div>`:'<p class="mut" style="margin:0">Nenhum cliente ainda.</p>'}</div></div>
+  <div class="gd3"><div class="glass pn"><h3>Onde estão (pelo DDD)</h3>${ufs.length?ufs.map(([k,v])=>`<div class="fn static"><span>${k==='—'?'Sem telefone':k==='Exterior'?'Exterior':UFN[k]||'DDD ?'}</span><div class="bar"><i style="width:${v/mu*100}%"></i></div><b>${v}</b></div>`).join(''):'<p class="mut" style="margin:0">Sem dados.</p>'}</div>
+   <div class="glass pn"><h3>Forma de pagamento</h3><div class="dn"><div class="donut" style="background:conic-gradient(${cone})"><span>${R.length}</span></div><div>${Object.entries(pay).map(([k,v])=>`<div class="lg"><i style="background:${PAYC[k]||'#3a372f'}"></i>${PAY[k]||'Não informado'} <b>${v}</b></div>`).join('')||'<span class="mut">Sem dados.</span>'}</div></div></div>
+   <div class="glass pn"><h3>Ações rápidas</h3><button class="btn sm" id="qn" style="width:100%;justify-content:center;margin-bottom:10px">+ Novo cliente</button><button class="btn ghost sm" id="qc" style="width:100%;justify-content:center;margin-bottom:10px">Ver todos os clientes</button><button class="btn ghost sm" id="qe" style="width:100%;justify-content:center">Lista de espera</button></div></div>`;
+  $('#gc').onclick=()=>{S.view='config';render()};$('#qn').onclick=()=>newModal();$('#qc').onclick=()=>{S.filter.stage='all';S.view='clientes';render()};$('#qe').onclick=()=>{S.view='espera';render()};
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.view='clientes';render();drawer(b.dataset.r)});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.g];const f=g.f;S.filter.stage='all';S.filter.stage=({0:'paid',1:'processing',2:'ready',3:'opened',4:'contacted'})[+b.dataset.g];S.view='clientes';render()});
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='__espera'){S.view='espera'}else{S.filter.stage=b.dataset.a;S.view='clientes'}render()});
 }
 function clientes(){
   const D=S.data;const F=S.filter;
@@ -196,9 +222,26 @@ function editModal(r){const it=r.it;const m=modal(`<h2>Editar cliente</h2><form 
 function delModal(r,close){const m=modal(`<h2>Apagar cliente</h2><p class="mut">Isso apaga <b>${E(r.name||r.email)}</b> (${E(r.email)}) e tudo ligado a ele: formulário, cockpit, eventos e histórico de contatos. Não dá para desfazer.</p>${r.email===S.me?'<div class="msg err">Este é o seu próprio e-mail de admin. Você continua como admin, mas perde o cockpit de teste.</div>':''}<label>Digite APAGAR para confirmar</label><input id="cf" autocomplete="off"><button class="btn" id="go" style="width:100%;justify-content:center;margin-top:18px;background:#c0392b" disabled>Apagar definitivamente</button><div id="mm"></div>`);
   const cf=m.querySelector('#cf'),go=m.querySelector('#go');cf.oninput=()=>{go.disabled=cf.value.trim().toUpperCase()!=='APAGAR'};
   go.onclick=async()=>{go.disabled=true;const {error}=await sb.from('customers').delete().eq('id',r.id);if(error){m.querySelector('#mm').innerHTML='<div class="msg err">Não foi possível apagar.</div>';return}m.remove();close();toast('Cliente apagado.');await load();render()}}
-function espera(){const D=S.data;$('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Capacidade esgotada</span><h1 style="margin:0">Lista de espera <span class="mut" style="font-size:18px">${D.wl.length}</span></h1></div></div><div class="glass pn">${D.wl.length?D.wl.map(w=>`<div class="at"><div class="av">${init(w.name||w.email)}</div><div style="flex:1"><b>${E(w.name||w.email)}</b><span class="mut" style="display:block">${E(w.email)} · ${fmt(w.created_at)}</span></div></div>`).join(''):'<p class="mut" style="margin:0">Ninguém na lista. Quem entrar aqui é quem tentou comprar depois do limite mensal.</p>'}</div>`}
-function config(){const D=S.data;$('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Ajustes</span><h1 style="margin:0">Configurações</h1></div></div><form id="lf" class="glass pn" style="max-width:520px"><h3>Limite mensal de análises</h3><p class="mut">Ao atingir o limite, a página de vendas passa a mostrar lista de espera. Hoje: ${D.cap.used} de ${D.cap.limit} usadas neste mês.</p><label>Análises por mês</label><input id="lv" type="number" min="0" value="${D.cap.limit}"><button class="btn" style="margin-top:16px">Salvar</button></form>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();await sb.from('settings').update({value:+$('#lv').value}).eq('key','monthly_limit');toast('Limite salvo.');await load();config()}}
+function espera(){const D=S.data,mi=modeInfo(D.cap);const wl=D.wl;
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">${mi.on?'Lista de espera ligada':'Lista de espera desligada'}</span><h1 style="margin:0">Lista de espera <span class="mut" style="font-size:18px">${wl.length}</span></h1></div>${wl.length?'<button class="btn ghost sm" id="cpe">Copiar e-mails</button>':''}</div>
+  <div class="glass pn">${wl.length?wl.map(w=>{const wa=digits(w.phone);const msg=encodeURIComponent(`Olá, ${(w.name||'').split(' ')[0]||''}! Abrimos novas vagas do Posicionamento Digital. Para garantir a sua: ${location.origin+location.pathname.replace(/admin\.html$/,'')}lp/`);
+   return `<div class="at wl"><div class="av">${init(w.name||w.email)}</div><div style="flex:1;min-width:0"><b>${E(w.name||w.email)}</b>${w.notified_at?'<span class="bd" style="--c:#8FD6AA;margin-left:8px">Avisado</span>':''}<span class="mut" style="display:block">${E(w.email)}${w.phone?' · '+E(w.phone):''} · ${fmt(w.created_at)}</span></div>
+   ${wa?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length<=11?'55'+wa:wa}?text=${msg}" data-n="${w.id}">Avisar</a>`:''}<button class="btn ghost sm" data-ok="${w.id}">${w.notified_at?'Desmarcar':'Marcar como avisado'}</button><button class="btn ghost sm" data-rm="${w.id}" style="color:#ff8a8a">Remover</button></div>`}).join(''):'<p class="mut" style="margin:0">Ninguém na lista. Quem entrar aqui é quem tentou comprar com a lista de espera ligada.</p>'}</div>`;
+  $('#cpe')&&($('#cpe').onclick=()=>{navigator.clipboard?.writeText(wl.map(w=>w.email).join(', '));toast('E-mails copiados.')});
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{const w=wl.find(x=>x.id===b.dataset.ok);await sb.from('waitlist').update({notified_at:w.notified_at?null:new Date().toISOString()}).eq('id',w.id);await load();espera()});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remover esta pessoa da lista de espera?'))return;await sb.from('waitlist').delete().eq('id',b.dataset.rm);await load();espera()});
+  document.querySelectorAll('a[data-n]').forEach(a=>a.onclick=async()=>{await sb.from('waitlist').update({notified_at:new Date().toISOString()}).eq('id',a.dataset.n);setTimeout(async()=>{await load();espera()},400)});
+}
+function config(){const D=S.data,cap=D.cap,mi=modeInfo(cap),mode=cap.mode||'auto';
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Ajustes</span><h1 style="margin:0">Configurações</h1></div></div>
+  <div class="glass pn" style="max-width:640px"><h3>Lista de espera</h3>
+   <div class="cap2 ${mi.on?'full':''}"><span class="sdot"></span><div><b>${mi.t}</b><small class="mut">${mi.d}</small></div></div>
+   <p class="mut" style="margin:14px 0 8px">Como a página de vendas deve se comportar:</p>
+   <div class="mseg" id="sg">${[['auto','Automático','Liga sozinha quando o limite do mês é alcançado'],['on','Ligada','Força a lista de espera agora, mesmo com vagas'],['off','Desligada','Mantém as vendas abertas, ignorando o limite']].map(([k,t,d])=>`<button type="button" data-m="${k}" class="${mode===k?'on':''}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+   <p class="mut" style="font-size:12px;margin:12px 0 0">Com a lista ligada, os botões da página de vendas levam o visitante ao formulário com nome, e-mail e WhatsApp. Quem já pagou continua com acesso normal. O link direto do Kiwify continua funcionando; para parar vendas por lá, pause o produto no Kiwify.</p></div>
+  <form id="lf" class="glass pn" style="max-width:640px;margin-top:18px"><h3>Limite mensal de contas</h3><p class="mut">Conta uma vez cada comprador cadastrado no mês, de qualquer origem (Kiwify ou manual). Hoje: ${cap.used} de ${cap.limit} neste mês.</p><label>Contas por mês</label><input id="lv" type="number" min="0" value="${cap.limit}"><button class="btn" style="margin-top:16px">Salvar limite</button></form>`;
+  document.querySelectorAll('#sg button').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('settings').upsert({key:'waitlist_mode',value:b.dataset.m});if(error)return toast('Não foi possível salvar.');toast('Modo atualizado.');await load();config()});
+  $('#lf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('settings').update({value:+$('#lv').value}).eq('key','monthly_limit');toast(error?'Não foi possível salvar.':'Limite salvo.');await load();config()}}
 function tilt(){document.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*4+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*4+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}})}
 boot();
 </script></body></html>

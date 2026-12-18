@@ -18,7 +18,7 @@
 /* herói */
 .hero{position:relative;border-radius:32px;overflow:hidden;isolation:isolate;padding:40px;display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;min-height:520px;margin-top:10px}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(1.1)}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(6,6,8,.92) 25%,rgba(6,6,8,.45))}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(6,6,8,.78) 22%,rgba(6,6,8,.08))}
 .hero h1{font-size:clamp(30px,4.6vw,52px);margin:10px 0 12px}
 .hero .lead{font-size:17px;color:#DAD4C6;max-width:520px}
 .orbit{position:relative;width:min(380px,100%);aspect-ratio:1;margin:0 auto}

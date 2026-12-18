@@ -405,4 +405,17 @@ q()}
 window.addEventListener('scroll',measure,true);window.addEventListener('resize',measure);
 window.addEventListener('pointermove',function(e){st.mx=(e.clientX/(window.innerWidth||1)-.5)*2;st.my=(e.clientY/(window.innerHeight||1)-.5)*2;q()});
 measure()})();
-</script></body></html>
+</script><script src="../config.js"></script>
+<script>
+(function(){try{
+fetch(APX.url+'/rest/v1/rpc/capacity',{method:'POST',headers:{apikey:APX.key,Authorization:'Bearer '+APX.key,'Content-Type':'application/json'},body:'{}'})
+.then(function(r){return r.json()}).then(function(c){
+ if(!c||c.open!==false)return;
+ document.querySelectorAll('a.cta').forEach(function(a){a.href='../espera.html';a.textContent='Entrar na lista de espera'});
+ var bar=document.createElement('a');bar.href='../espera.html';bar.textContent='As vagas deste mês acabaram. Entre na lista de espera e seja avisado.';
+ bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:50;text-align:center;padding:10px 16px;background:#E8D3A2;color:#0A0A0B;font:500 14px Poppins,sans-serif;text-decoration:none';
+ document.body.appendChild(bar);
+}).catch(function(){});
+}catch(e){}})();
+</script>
+</body></html>
