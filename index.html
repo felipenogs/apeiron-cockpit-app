@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cockpit Apeiron | Sua área</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#060608">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cockpit.css">
@@ -69,13 +70,17 @@ function viewNoCustomer(email){
   app.innerHTML = shell(`<h2>Não achamos sua compra</h2><p class="sub">O e-mail ${esc(email)} não consta entre as compras. Entre com o e-mail usado no checkout.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Trocar e-mail</button>`);
 }
 function viewIntake(){
-  app.innerHTML = shell(`${steps(1)}<span class="eyebrow">Bem-vinda, bem-vindo</span><h2>Vamos montar o seu cockpit</h2><p class="sub">Responda 5 perguntas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
+  app.innerHTML = shell(`${steps(1)}<span class="eyebrow">Bem-vinda, bem-vindo</span><h2>Vamos montar o seu cockpit</h2><p class="sub">Responda 7 perguntas rápidas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
   <form id="f">
   <label>Seu nome completo</label><input id="nome" required>
   <label>@ do seu Instagram</label><input id="ig" required placeholder="@seuperfil">
   <label>Link do seu LinkedIn</label><input id="li" type="url" placeholder="https://linkedin.com/in/seunome">
   <small class="hint">Se não tiver LinkedIn, deixe em branco.</small>
   <label>Sua área de atuação</label><input id="area" required placeholder="Ex.: mentor, palestrante, dentista, médico, advogada">
+  <label>Quem você quer ajudar?</label><input id="pub" required placeholder="Ex.: mulheres de 35 a 45 anos que querem empreender">
+  <small class="hint">Descreva a pessoa que você quer atrair, do jeito que vier à cabeça.</small>
+  <label>O que você deseja oferecer ou vender?</label><input id="oferta" required placeholder="Ex.: mentoria individual, palestras, consultas, curso online">
+  <small class="hint">Pode ser um produto, serviço ou ideia. Se ainda não tem, escreva o que gostaria de ter.</small>
   <label>Como as pessoas te encontram no Google?</label>
   <input id="g" required placeholder="Ex.: Julia Freire, dentista em Porto Alegre">
   <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplo: "Paulo Souza, mentor de finanças em São Paulo".</small>
@@ -92,7 +97,7 @@ function viewIntake(){
         const { error } = await sb.storage.from('intake').upload(p, f);
         if(!error) paths.push(p);
       }
-      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), prints:paths }});
+      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), publico_alvo:$('#pub').value.trim(), oferta:$('#oferta').value.trim(), prints:paths }});
       if(error) throw error;
       boot();
     }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
@@ -121,7 +126,8 @@ function viewCockpit(){
   const R = (k,r) => 2*Math.PI*r;
   const radii = [150,120,90,60];
   const ring = (k,i) => { const r = radii[i], L = R(k,r); return `<g class="ring" data-k="${k}"><circle class="trk" cx="180" cy="180" r="${r}" fill="none" stroke-width="14"/><circle class="arc" cx="180" cy="180" r="${r}" fill="none" stroke="${COL[k]}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-nota(c[k].nota)/100)}" transform="rotate(-90 180 180)"/><circle cx="180" cy="180" r="${r}" fill="none" stroke="transparent" stroke-width="26"/></g>`; };
-  const secs = [['visao','Visão geral'],...(keys.length?[['canais','Canais']]:[]),['publico','Público'],['posicionamento','Posicionamento'],['arquetipo','Arquétipo'],...((bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?[['vitrine','Vitrine']]:[]),['plano','Plano de voo'],['mentoria','Mentoria']];
+  const OF = d.oferta || null;
+  const secs = [['visao','Visão geral'],...(keys.length?[['canais','Canais']]:[]),['publico','Público'],...(OF?[['oferta','Sua oferta']]:[]),['posicionamento','Posicionamento'],['arquetipo','Arquétipo'],...((bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?[['vitrine','Vitrine']]:[]),['plano','Plano de voo'],['mentoria','Mentoria']];
   app.className = ''; app.innerHTML = `
   <div class="shell"><nav class="nav glass" id="nav">${secs.map(([id,t])=>`<a href="#s-${id}" data-s="${id}"><i></i>${t}</a>`).join('')}</nav>
   <div class="content">
@@ -143,6 +149,12 @@ function viewCockpit(){
     <p style="font-size:17px;max-width:760px">${esc(pub.resumo||pub.quem)}</p>
     <div class="grid g3">${A(pub.dores).map(x=>{x=O(x);return `<button class="card xc tilt" ><span class="plus">+</span><div class="ic">●</div><h4>${esc(x.titulo)}</h4>${x.texto?`<div class="more">${esc(x.texto)}</div>`:''}</button>`}).join('')}</div>
     ${A(pub.por_que_importa).length?`<h3>Por que o tema importa</h3><div class="grid g2">${pub.por_que_importa.map(s=>`<div class="card tilt"><div style="font-size:44px;font-weight:600;color:var(--gold2);line-height:1">${esc(s.numero)}</div><p style="margin:8px 0 6px">${esc(s.texto)}</p><span class="mut" style="font-size:12px">${esc(s.fonte)}</span></div>`).join('')}</div>`:''}</section>
+
+  ${OF?`<section class="sec rv" id="s-oferta"><span class="eyebrow">Sua oferta</span><h2>O que você quer oferecer</h2>
+    <div class="grid g2"><div class="card tilt"><small class="mut">Você disse que quer ajudar</small><p style="font-size:18px;margin:4px 0 14px">${esc(OF.para_quem||ctx.it?.extra?.publico_alvo||'')}</p><small class="mut">e oferecer</small><p style="font-size:18px;margin:4px 0 0">${esc(OF.o_que||ctx.it?.extra?.oferta||'')}</p></div>
+    <div class="card tilt"><small class="mut">Leitura do seu perfil hoje</small><p style="margin:6px 0 0">${esc(OF.leitura)}</p></div></div>
+    ${A(OF.ajustes).length?`<h3>Para o perfil vender essa oferta</h3><div class="grid g3">${OF.ajustes.map(x=>{x=O(x);return `<div class="card tilt"><div class="ic">●</div><h4 style="margin:0 0 4px">${esc(x.titulo)}</h4><p class="mut" style="margin:0">${esc(x.texto)}</p></div>`}).join('')}</div>`:''}
+    ${A(OF.formatos).length?`<h3>Formas de apresentar</h3>${OF.formatos.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''}</section>`:''}
 
   <section class="sec rv" id="s-posicionamento"><div class="banner glass"><img src="img/microfone.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p2')}</span><div class="in"><div><span class="eyebrow">Direção</span><h2>Proposta de posicionamento</h2></div></div></div>
     <div class="card" style="padding:34px"><span class="eyebrow">Posicionamento</span><h2 style="font-size:clamp(24px,3.6vw,36px);line-height:1.2">${esc(pp.frase||pp.promessa)}</h2>${pp.descricao?`<p style="color:#CFC9BC;font-size:16px">${esc(pp.descricao)}</p>`:''}</div>
@@ -188,7 +200,7 @@ function viewCockpit(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goChan(b.dataset.go));
 
   // canais
-  function showChan(k){
+  async function showChan(k){
     document.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
     const x = c[k]; ev('section_view',{k});
     const crit = A(x.criterios).map(r=>`<div class="crit2"><div class="top"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tipx">${esc(r.comentario)}</div></div>`).join('');
@@ -196,6 +208,10 @@ function viewCockpit(){
     if(k==='instagram'){
       if(A(ph.metricas).length) extra += `<h3>O perfil hoje</h3><div class="grid g4">${ph.metricas.map(m=>`<div class="card" style="padding:16px"><div style="font-size:28px;font-weight:600;color:var(--gold2)">${esc(m.valor)}</div><div class="mut" style="font-size:13px">${esc(m.rotulo)}</div></div>`).join('')}</div>`;
       if(A(ph.grade).length) extra += `<h3>O que aparece na grade</h3><div class="grid g3">${ph.grade.map(g=>`<div class="card tilt" style="padding:16px"><b>${esc(g.titulo)}</b><p class="mut" style="margin:4px 0 0;font-size:13px">${esc(g.texto)}</p></div>`).join('')}</div>`;
+      const sg = async (p) => { if(!p) return ''; if(/^https?:/.test(p)) return p; const { data } = await sb.storage.from('intake').createSignedUrl(p, 3600); return data?.signedUrl || ''; };
+      const postCard = async (x, ok) => { const u = await sg(x.imagem || x.imagem_path); return `<div class="card tilt post" style="padding:0;overflow:hidden">${u?`<img src="${esc(u)}" alt="${esc(x.titulo||'Post')}" loading="lazy">`:`<div class="postph">${U.logo(42,'ph'+Math.random().toString(36).slice(2,5))}</div>`}<div style="padding:16px 18px"><span class="chip ${ok?'g':'r'}">${ok?'Funciona':'Melhorar'}</span><h4 style="margin:6px 0 4px">${esc(x.titulo||'')}</h4><p class="mut" style="margin:0;font-size:13.5px">${esc(ok?x.por_que_funciona:x.problema)}</p>${!ok&&x.como_melhorar?`<p style="margin:8px 0 0;font-size:13.5px"><b>Como melhorar:</b> ${esc(x.como_melhorar)}</p>`:''}${x.metricas?`<p class="mut" style="margin:8px 0 0;font-size:12.5px">${esc(x.metricas)}</p>`:''}</div></div>`; };
+      if(A(x.posts_funcionam).length) extra += `<h3>Posts que estão funcionando</h3><div class="grid g3">${(await Promise.all(x.posts_funcionam.map(p=>postCard(p,true)))).join('')}</div>`;
+      if(A(x.posts_melhorar).length) extra += `<h3>O que precisa melhorar</h3><div class="grid g3">${(await Promise.all(x.posts_melhorar.map(p=>postCard(p,false)))).join('')}</div>`;
       if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
     }
     if(k==='linkedin'){ if(x.headline_sugerida) extra += `<h3>Headline sugerida</h3><div class="quote">${esc(x.headline_sugerida)}</div>`; if(x.sobre_sugerido) extra += `<h3>Sobre sugerido</h3><div class="quote" style="white-space:pre-line">${esc(x.sobre_sugerido)}</div>`; }

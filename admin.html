@@ -1,72 +1,162 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin | Cockpit Apeiron</title><meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><span class="brand">Apeiron Lab · Admin</span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
-<main id="app" class="wrap"></main>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#060608">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cockpit.css"><link rel="stylesheet" href="admin.css">
+</head><body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<header class="top"><span id="lk"></span><div id="topr" style="display:flex;gap:10px;align-items:center"></div></header>
+<main id="app"></main>
+<div id="toast" class="toast glass"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="content.js"></script><script src="apx.js"></script>
 <script>
-const sb = supabase.createClient(APX.url, APX.key);
-const $=s=>document.querySelector(s); const app=$('#app');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STAGES={paid:'Comprou',intake_done:'Preencheu',processing:'Em análise',ready:'Cockpit emitido',opened:'Abriu',read_all:'Leu até o fim',pdf_downloaded:'Baixou o PDF',contacted:'Clicou no WhatsApp'};
+const sb=supabase.createClient(APX.url,APX.key);const U=window.APX_UI;
+const $=s=>document.querySelector(s);const E=U.esc;const A=v=>Array.isArray(v)?v:[];
+$('#lk').innerHTML=U.lockup(30);
+const STAGES={paid:['Comprou','#E8D3A2'],intake_done:['Preencheu','#E8D3A2'],processing:['Em análise','#8FB4E8'],ready:['Cockpit emitido','#8FD6AA'],opened:['Abriu','#7BD0B8'],read_all:['Leu até o fim','#6FC77F'],pdf_downloaded:['Baixou o PDF','#B5D96B'],contacted:['Chamou no WhatsApp','#25D366']};
+const ORDER=Object.keys(STAGES);
+const PAY={pix:'Pix',cartao:'Cartão de crédito',boleto:'Boleto',outro:'Outro'};const PAYC={pix:'#6FC7B8',cartao:'#E8D3A2',boleto:'#8FB4E8',outro:'#A8A296'};
+const DDD={};[['SP',[11,12,13,14,15,16,17,18,19]],['RJ',[21,22,24]],['ES',[27,28]],['MG',[31,32,33,34,35,37,38]],['PR',[41,42,43,44,45,46]],['SC',[47,48,49]],['RS',[51,53,54,55]],['DF',[61]],['GO',[62,64]],['TO',[63]],['MT',[65,66]],['MS',[67]],['AC',[68]],['RO',[69]],['BA',[71,73,74,75,77]],['SE',[79]],['PE',[81,87]],['AL',[82]],['PB',[83]],['RN',[84]],['CE',[85,88]],['PI',[86,89]],['PA',[91,93,94]],['AM',[92,97]],['RR',[95]],['AP',[96]],['MA',[98,99]]].forEach(([u,l])=>l.forEach(n=>DDD[n]=u));
+const UFN={SP:'São Paulo',RJ:'Rio de Janeiro',ES:'Espírito Santo',MG:'Minas Gerais',PR:'Paraná',SC:'Santa Catarina',RS:'Rio Grande do Sul',DF:'Distrito Federal',GO:'Goiás',TO:'Tocantins',MT:'Mato Grosso',MS:'Mato Grosso do Sul',AC:'Acre',RO:'Rondônia',BA:'Bahia',SE:'Sergipe',PE:'Pernambuco',AL:'Alagoas',PB:'Paraíba',RN:'Rio Grande do Norte',CE:'Ceará',PI:'Piauí',PA:'Pará',AM:'Amazonas',RR:'Roraima',AP:'Amapá',MA:'Maranhão'};
+const REG={SP:'Sudeste',RJ:'Sudeste',ES:'Sudeste',MG:'Sudeste',PR:'Sul',SC:'Sul',RS:'Sul',DF:'Centro-Oeste',GO:'Centro-Oeste',MT:'Centro-Oeste',MS:'Centro-Oeste',TO:'Norte',AC:'Norte',RO:'Norte',AM:'Norte',RR:'Norte',AP:'Norte',PA:'Norte'};
+const digits=s=>String(s||'').replace(/\D/g,'');
+function phoneInfo(p){let d=digits(p);if(!d)return null;let intl=false;if(d.startsWith('55')&&d.length>=12)d=d.slice(2);else if(d.length>11){intl=true}
+  if(intl)return{wa:d,ddd:null,uf:null,label:'Exterior'};const ddd=+d.slice(0,2);const uf=DDD[ddd]||null;return{wa:'55'+d,ddd,uf,label:uf?`${UFN[uf]} (${uf})`:'DDD '+ddd,region:REG[uf]||'Nordeste'}}
 const fmt=d=>d?new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
-$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+const ago=d=>{if(!d)return '';const m=(Date.now()-new Date(d))/6e4;if(m<60)return Math.max(1,Math.round(m))+' min';if(m<1440)return Math.round(m/60)+' h';return Math.round(m/1440)+' d'};
+const hrs=d=>d?(Date.now()-new Date(d))/36e5:0;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)};
+const base=()=>location.origin+location.pathname.replace(/admin\.html$/,'');
+const brl=v=>v==null?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const init=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+let S={view:'painel',filter:{stage:'all',pay:'all',uf:'all',q:''},sort:'recent',data:null,sel:null};
+
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session) return login();
+  if(!session)return login();
   const {data:ok}=await sb.from('admins').select('email').maybeSingle();
-  if(!ok){app.innerHTML='<div class="center"><h1>Sem acesso</h1><p class="mut">Esta conta não é de administrador.</p></div>';$('#out').style.display='';return;}
-  $('#out').style.display=''; dash();
+  if(!ok){document.body.classList.add('auth-on');$('#app').innerHTML=shell('<h2>Sem acesso</h2><p class="sub">Esta conta não é de administrador.</p><button class="btn" id="so">Sair</button>');$('#so').onclick=out;return}
+  document.body.classList.remove('auth-on');
+  $('#topr').innerHTML=`<button class="btn" id="nw" style="padding:9px 18px;font-size:13px">+ Novo cliente</button><button class="btn ghost" id="so" style="padding:9px 16px;font-size:13px">Sair</button>`;
+  $('#so').onclick=out;$('#nw').onclick=()=>newModal();
+  await load();render();
 }
+const out=async()=>{await sb.auth.signOut();location.reload()};
+const PH=['img/palco-azul.jpg','img/plateia-tela.jpg','img/microfone.jpg'];
+const shell=card=>`<div class="bgp">${PH.map(p=>`<img src="${p}" alt="" aria-hidden="true">`).join('')}</div><div class="bgm"></div><div class="auth" style="grid-template-columns:1fr;max-width:460px;min-height:calc(100vh - 80px)"><div class="authcard">${card}</div></div>`;
 function login(){
-  app.innerHTML=`<div class="center"><h1>Admin</h1><form id="f" class="card"><label>E-mail</label><input id="e" type="email" required autocomplete="username"><label>Senha</label><input id="p" type="password" required autocomplete="current-password"><button class="btn" style="width:100%;margin-top:18px">Entrar</button><div id="m"></div></form></div>`;
+  document.body.classList.add('auth-on');
+  $('#app').innerHTML=shell(`<div style="display:grid;place-items:center;margin-bottom:14px">${U.logo(70,'al')}</div><span class="eyebrow">Acesso restrito</span><h2>Painel Apeiron</h2><p class="sub">Entre com o e-mail e a senha de administrador.</p><form id="f"><label>E-mail</label><input id="e" type="email" required autocomplete="username"><label>Senha</label><input id="p" type="password" required autocomplete="current-password"><button class="btn">Entrar</button><div id="m"></div></form>`);
   $('#f').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});
-    if(error) $('#m').innerHTML='<div class="msg err">E-mail ou senha incorretos.</div>'; else boot();};
+    if(error)$('#m').innerHTML='<div class="msg err">E-mail ou senha incorretos.</div>';else boot()};
 }
-let filter='all';
-async function dash(){
-  const [{data:cs},{data:cks},{data:evs},{data:wl},cap]=await Promise.all([
+async function load(){
+  const [c,k,i,e,w,l,cap]=await Promise.all([
     sb.from('customers').select('*').order('created_at',{ascending:false}),
-    sb.from('cockpits').select('id,customer_id,status,headline_score,issued_at,pdf_path,month_key,data'),
-    sb.from('events').select('customer_id,type,created_at').order('created_at'),
-    sb.from('waitlist').select('*').order('created_at',{ascending:false}),
-    sb.rpc('capacity')]);
-  const ck=Object.fromEntries((cks||[]).map(x=>[x.customer_id,x]));
-  const ec={}; (evs||[]).forEach(e=>{(ec[e.customer_id] ??= {})[e.type]=(ec[e.customer_id][e.type]||0)+1;});
-  const counts=Object.fromEntries(Object.keys(STAGES).map(k=>[k,(cs||[]).filter(c=>c.stage===k).length]));
-  const rows=(cs||[]).filter(c=>filter==='all'||c.stage===filter);
-  app.innerHTML=`<h1>Compradores</h1>
-  <div class="grid g4"><div class="card"><div class="mut">Total</div><b style="font-size:34px;color:var(--gold2)">${(cs||[]).length}</b></div>
-  <div class="card"><div class="mut">Análises no mês</div><b style="font-size:34px;color:var(--gold2)">${cap.data?.used??0}/${cap.data?.limit??30}</b><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,(cap.data?.used||0)/(cap.data?.limit||30)*100)}%"></i></div></div>
-  <div class="card"><div class="mut">Leram até o fim</div><b style="font-size:34px;color:var(--gold2)">${(cs||[]).filter(c=>ec[c.id]?.scroll_end).length}</b></div>
-  <div class="card"><div class="mut">Lista de espera</div><b style="font-size:34px;color:var(--gold2)">${(wl||[]).length}</b></div></div>
-  <div class="tabs" style="margin-top:18px"><button class="tab ${filter==='all'?'on':''}" data-f="all">Todos<b>${(cs||[]).length}</b></button>${Object.entries(STAGES).map(([k,v])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${v}<b>${counts[k]}</b></button>`).join('')}</div>
-  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Comprador</th><th>Etapa</th><th>Cockpit</th><th>Nota</th><th>Abriu</th><th>Leu tudo</th><th>PDF</th><th>WhatsApp</th><th>Compra</th></tr></thead><tbody>
-  ${rows.map(c=>{const k=ck[c.id],e=ec[c.id]||{};return `<tr class="row" data-id="${c.id}"><td><b>${esc(c.name||'(sem nome)')}</b><br><span class="mut">${esc(c.email)}</span></td><td><span class="badge">${STAGES[c.stage]}</span></td><td>${k?esc(k.status):'-'}${k?.issued_at?`<br><span class="mut">${fmt(k.issued_at)}</span>`:''}</td><td>${k?.data?.resumo?.nota_geral??'-'}</td><td>${e.opened?'Sim':'-'}</td><td>${e.scroll_end?'Sim':'-'}</td><td>${e.pdf_download?'Baixou':'-'}</td><td>${e.whatsapp_click?'Clicou':'-'}</td><td class="mut">${fmt(c.purchased_at)}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Nenhum registro.</td></tr>'}
-  </tbody></table></div>
-  <div class="grid g2 sec"><form id="add" class="card"><h2>Liberar acesso manual</h2><p class="mut">Use até a Kiwify estar conectada.</p><label>E-mail da compra</label><input id="ne" type="email" required><label>Nome</label><input id="nn"><button class="btn" style="margin-top:16px">Adicionar comprador</button><div id="am"></div></form>
-  <form id="lim" class="card"><h2>Limite mensal</h2><p class="mut">Ao atingir o limite, a página de vendas mostra lista de espera.</p><label>Análises por mês</label><input id="lv" type="number" min="0" value="${cap.data?.limit??30}"><button class="btn" style="margin-top:16px">Salvar</button></form></div>
-  ${(wl||[]).length?`<section class="sec"><h2>Lista de espera</h2><div class="card">${wl.map(w=>`<div class="crit">${esc(w.email)} <span class="mut">${esc(w.name||'')} · ${fmt(w.created_at)}</span></div>`).join('')}</div></section>`:''}`;
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;dash()});
-  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>detail(r.dataset.id));
-  $('#add').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('customers').insert({email:$('#ne').value.trim().toLowerCase(),name:$('#nn').value.trim()||null});
-    $('#am').innerHTML=error?'<div class="msg err">Não foi possível adicionar (e-mail já existe?).</div>':'<div class="msg ok">Adicionado.</div>'; if(!error) setTimeout(dash,600);};
-  $('#lim').onsubmit=async e=>{e.preventDefault();await sb.from('settings').update({value:+$('#lv').value}).eq('key','monthly_limit');dash();};
+    sb.from('cockpits').select('customer_id,status,issued_at,month_key,nota:data->resumo->>nota_geral'),
+    sb.from('intakes').select('*'),sb.from('events').select('customer_id,type,meta,created_at').order('created_at',{ascending:false}),
+    sb.from('waitlist').select('*').order('created_at',{ascending:false}),sb.from('contact_log').select('*').order('created_at',{ascending:false}),sb.rpc('capacity')]);
+  const ck=Object.fromEntries(A(k.data).map(x=>[x.customer_id,x]));const it=Object.fromEntries(A(i.data).map(x=>[x.customer_id,x]));
+  const ev={};A(e.data).forEach(x=>{(ev[x.customer_id]??=[]).push(x)});const cl={};A(l.data).forEach(x=>{(cl[x.customer_id]??=[]).push(x)});
+  const rows=A(c.data).map(x=>({...x,ck:ck[x.id],it:it[x.id],ev:ev[x.id]||[],cl:cl[x.id]||[],ph:phoneInfo(x.phone)}));
+  S.data={rows,wl:A(w.data),cap:cap.data||{limit:30,used:0},ev:A(e.data)};
 }
-async function detail(id){
-  const [{data:c},{data:it},{data:k},{data:ev}]=await Promise.all([
-    sb.from('customers').select('*').eq('id',id).single(),sb.from('intakes').select('*').eq('customer_id',id).maybeSingle(),
-    sb.from('cockpits').select('*').eq('customer_id',id).maybeSingle(),sb.from('events').select('*').eq('customer_id',id).order('created_at',{ascending:false})]);
-  let pdf='';
-  if(k?.pdf_path){const {data}=await sb.storage.from('pdfs').createSignedUrl(k.pdf_path,300);pdf=data?.signedUrl?`<a class="btn ghost" href="${data.signedUrl}" target="_blank" rel="noopener">Abrir PDF</a>`:'';}
-  app.innerHTML=`<button class="btn ghost" id="back" style="padding:8px 16px">Voltar</button><h1>${esc(c.name||c.email)}</h1><p class="mut">${esc(c.email)} · <span class="badge">${STAGES[c.stage]}</span></p>
-  <div class="grid g2"><div class="card"><h2>Dados enviados</h2>${it?`<p>Instagram: ${esc(it.instagram)}<br>LinkedIn: ${esc(it.linkedin||'-')}<br>Área: ${esc(it.area)}<br>Google: ${esc(it.google_identifier)}</p>`:'<p class="mut">Ainda não preencheu.</p>'}</div>
-  <div class="card"><h2>Cockpit</h2><p>Status: ${esc(k?.status||'-')} ${k?.issued_at?'· emitido '+fmt(k.issued_at):''}</p><p><b>${esc(k?.data?.resumo?.frase_central||'')}</b></p>${k?.data?.resumo?`<p class="mut">Nota geral ${esc(k.data.resumo.nota_geral)} · Prioridade: ${esc(k.data.resumo.prioridade_numero_1)}</p>`:''}${pdf}</div></div>
-  <section class="sec"><h2>Linha do tempo</h2><div class="card">${(ev||[]).map(e=>`<div class="crit">${esc({opened:'Abriu o cockpit',section_view:'Viu seção '+(e.meta?.k||''),scroll_end:'Leu até o fim',pdf_download:'Baixou o PDF',whatsapp_click:'Clicou no WhatsApp'}[e.type]||e.type)} <span class="mut">· ${fmt(e.created_at)}</span></div>`).join('')||'<span class="mut">Sem eventos.</span>'}</div></section>`;
-  $('#back').onclick=dash;
+/* mensagens e lembretes */
+function nextAction(r){
+  const first=t=>r.ev.find(x=>x.type===t);const h=hrs(r.created_at);
+  if(r.stage==='paid')return{key:'dados',urgent:h>24,label:'Não preencheu os dados',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. Vi que você ainda não preencheu os dados do seu Cockpit Apeiron. Leva 2 minutos: ${base()}\nEntre com o e-mail ${r.email} (é o mesmo da compra, sem senha). Qualquer dúvida, me chame por aqui.`};
+  if(r.stage==='processing')return{key:'analise',urgent:hrs(r.it?.submitted_at)>72,label:'Análise em andamento',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
+  if(r.stage==='ready')return{key:'abrir',urgent:hrs(r.ck?.issued_at)>24,label:'Cockpit pronto, não abriu',msg:`Olá, ${firstName(r)}! Seu Cockpit Apeiron está pronto. Acesse com o e-mail ${r.email} em: ${base()}\nVocê vê suas notas no Instagram, LinkedIn, Google e IAs e o plano do que ajustar primeiro.`};
+  if(r.stage==='opened')return{key:'ler',urgent:hrs(first('opened')?.created_at)>72,label:'Abriu, não leu até o fim',msg:`Olá, ${firstName(r)}! Vi que você já abriu o seu Cockpit Apeiron. Falta um trecho importante no final: o plano de voo e o próximo passo. Continue por aqui: ${base()}`};
+  if(r.stage==='read_all'||r.stage==='pdf_downloaded')return{key:'mentoria',urgent:false,label:'Leu tudo, sem contato',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. O que você achou do seu Cockpit? Se quiser, converso com você sobre como colocar o plano em prática na mentoria.`};
+  return null}
+const firstName=r=>String(r.name||r.it?.extra?.nome||'').trim().split(/\s+/)[0]||'tudo bem';
+const waUrl=(r,msg)=>r.ph?`https://wa.me/${r.ph.wa}?text=${encodeURIComponent(msg)}`:null;
+async function remind(r,act,msg){
+  if(!r.ph){toast('Adicione o telefone deste cliente primeiro.');return}
+  window.open(waUrl(r,msg),'_blank','noopener');
+  await sb.from('contact_log').insert({customer_id:r.id,kind:act?.key||'manual',note:msg.slice(0,300)});
+  await sb.from('customers').update({last_contact_at:new Date().toISOString(),contact_count:(r.contact_count||0)+1}).eq('id',r.id);
+  toast('Lembrete aberto no WhatsApp e registrado.');await load();render();if(S.sel)drawer(S.sel);
 }
+/* telas */
+const NAV=[['painel','Painel','◔'],['clientes','Clientes','☰'],['espera','Lista de espera','⏳'],['config','Configurações','⚙']];
+function render(){
+  const D=S.data;
+  $('#app').innerHTML=`<div class="adm"><nav class="nav glass">${NAV.map(([id,t,ic])=>`<a href="#" data-v="${id}" class="${S.view===id?'on':''}"><i>${ic}</i>${t}${id==='espera'&&D.wl.length?` <em>${D.wl.length}</em>`:''}</a>`).join('')}</nav><div class="admc" id="admc"></div></div><div id="dr"></div>`;
+  document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{e.preventDefault();S.view=a.dataset.v;S.sel=null;render()});
+  ({painel,clientes,espera,config})[S.view]();
+}
+function painel(){
+  const D=S.data,R=D.rows;const cnt=t=>R.filter(r=>r.ev.some(e=>e.type===t)).length;
+  const emit=R.filter(r=>r.ck?.status==='ready').length;const lidos=cnt('scroll_end'),wa=cnt('whatsapp_click');
+  const receita=R.reduce((s,r)=>s+(Number(r.order_value)||0),0);
+  const funnel=ORDER.map(k=>[k,R.filter(r=>ORDER.indexOf(r.stage)>=ORDER.indexOf(k)).length]);
+  const att=R.map(r=>({r,a:nextAction(r)})).filter(x=>x.a&&x.a.urgent);
+  const uf={};R.forEach(r=>{const k=r.ph?(r.ph.uf||(r.ph.label==='Exterior'?'Exterior':'?')):'—';uf[k]=(uf[k]||0)+1});
+  const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]).slice(0,8);const mu=Math.max(1,...ufs.map(x=>x[1]));
+  const pay={};R.forEach(r=>{const k=r.payment_method||'n';pay[k]=(pay[k]||0)+1});const tot=R.length||1;let acc=0;
+  const cone=Object.entries(pay).map(([k,v])=>{const a=acc/tot*360;acc+=v;return `${PAYC[k]||'#3a372f'} ${a}deg ${acc/tot*360}deg`}).join(',')||'#3a372f 0 360deg';
+  const rec=D.ev.slice(0,8).map(e=>({e,r:R.find(r=>r.id===e.customer_id)})).filter(x=>x.r);
+  const lbl={opened:'abriu o cockpit',scroll_end:'leu até o fim',pdf_download:'abriu o guia em PDF',whatsapp_click:'clicou no WhatsApp',section_view:'viu '+'uma seção'};
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Visão geral</span><h1 style="margin:0">Painel</h1></div></div>
+  <div class="kp">${[['Compras',R.length,'',''],['Cockpits emitidos',emit,'','#8FD6AA'],['Leram até o fim',lidos,R.length?Math.round(lidos/R.length*100)+'% dos compradores':'','#6FC77F'],['Chamaram no WhatsApp',wa,lidos?Math.round(wa/Math.max(1,lidos)*100)+'% de quem leu':'','#25D366'],['Receita informada',brl(receita)||'R$ 0','soma dos pedidos cadastrados',''],].map(([t,v,s,c])=>`<div class="glass kc tilt"><small>${t}</small><b style="${c?`color:${c}`:''}">${v}</b><span>${s}</span></div>`).join('')}
+   <div class="glass kc tilt"><small>Análises no mês</small><div class="vag"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#E8D3A2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${Math.min(100,(D.cap.used/(D.cap.limit||30))*97.4)} 97.4" transform="rotate(-90 18 18)"/></svg><b>${D.cap.used}/${D.cap.limit}</b></div></div></div>
+  <div class="gd2"><div class="glass pn"><h3>Funil de compradores</h3>${funnel.map(([k,v])=>`<button class="fn" data-s="${k}"><span>${STAGES[k][0]}</span><div class="bar"><i style="width:${R.length?v/R.length*100:0}%;background:${STAGES[k][1]}"></i></div><b>${v}</b></button>`).join('')}<p class="mut" style="font-size:12px;margin:8px 0 0">Cada linha conta quem chegou àquela etapa ou além. Clique para filtrar a lista.</p></div>
+   <div class="glass pn"><h3>Precisam de atenção ${att.length?`<span class="bdg">${att.length}</span>`:''}</h3>${att.length?att.slice(0,6).map(({r,a})=>`<div class="at"><div class="av">${init(r.name||r.email)}</div><div style="flex:1;min-width:0"><b class="tr">${E(r.name||r.email)}</b><span class="mut">${E(a.label)} · há ${ago(r.created_at)}</span></div><button class="btn wa sm" data-r="${r.id}">Lembrar</button></div>`).join(''):'<p class="mut">Ninguém parado por enquanto.</p>'}</div></div>
+  <div class="gd3"><div class="glass pn"><h3>Onde estão (pelo DDD)</h3>${ufs.length?ufs.map(([k,v])=>`<div class="fn static"><span>${k==='—'?'Sem telefone':k==='Exterior'?'Exterior':UFN[k]?UFN[k]:'DDD ?'}</span><div class="bar"><i style="width:${v/mu*100}%"></i></div><b>${v}</b></div>`).join(''):'<p class="mut">Sem dados.</p>'}<p class="mut" style="font-size:12px;margin:8px 0 0">O DDD indica a região do telefone cadastrado, não necessariamente onde a pessoa mora.</p></div>
+   <div class="glass pn"><h3>Forma de pagamento</h3><div class="dn"><div class="donut" style="background:conic-gradient(${cone})"><span>${R.length}</span></div><div>${Object.entries(pay).map(([k,v])=>`<div class="lg"><i style="background:${PAYC[k]||'#3a372f'}"></i>${PAY[k]||'Não informado'} <b>${v}</b></div>`).join('')}</div></div></div>
+   <div class="glass pn"><h3>Atividade recente</h3>${rec.length?rec.map(({e,r})=>`<button class="fn static ac" data-r="${r.id}"><span class="tr">${E(r.name||r.email)}</span><em>${lbl[e.type]||e.type}</em><small>${ago(e.created_at)}</small></button>`).join(''):'<p class="mut">Sem atividade ainda.</p>'}</div></div>`;
+  document.querySelectorAll('.fn[data-s]').forEach(b=>b.onclick=()=>{S.filter.stage=b.dataset.s;S.view='clientes';render()});
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=ev=>{const r=R.find(x=>x.id===b.dataset.r);if(b.classList.contains('wa')){const a=nextAction(r);remind(r,a,a.msg)}else{S.view='clientes';render();drawer(r.id)}});
+  tilt();
+}
+function clientes(){
+  const D=S.data;const F=S.filter;
+  let rows=D.rows.filter(r=>(F.stage==='all'||r.stage===F.stage)&&(F.pay==='all'||r.payment_method===F.pay)&&(F.uf==='all'||r.ph?.uf===F.uf)&&(!F.q||(r.name+' '+r.email+' '+(r.it?.instagram||'')+' '+(r.phone||'')).toLowerCase().includes(F.q.toLowerCase())));
+  const key={recent:(a,b)=>new Date(b.created_at)-new Date(a.created_at),name:(a,b)=>String(a.name||'').localeCompare(String(b.name||'')),stage:(a,b)=>ORDER.indexOf(b.stage)-ORDER.indexOf(a.stage),nota:(a,b)=>(+b.ck?.nota||0)-(+a.ck?.nota||0)};rows.sort(key[S.sort]);
+  const ufsAvail=[...new Set(D.rows.map(r=>r.ph?.uf).filter(Boolean))].sort();
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">CRM</span><h1 style="margin:0">Clientes <span class="mut" style="font-size:18px">${rows.length}</span></h1></div></div>
+  <div class="glass tools"><input id="q" placeholder="Buscar por nome, e-mail, @ ou telefone" value="${E(F.q)}"><select id="fs"><option value="all">Todas as etapas</option>${ORDER.map(k=>`<option value="${k}" ${F.stage===k?'selected':''}>${STAGES[k][0]}</option>`).join('')}</select><select id="fp"><option value="all">Todo pagamento</option>${Object.entries(PAY).map(([k,v])=>`<option value="${k}" ${F.pay===k?'selected':''}>${v}</option>`).join('')}</select><select id="fu"><option value="all">Todo o país</option>${ufsAvail.map(u=>`<option value="${u}" ${F.uf===u?'selected':''}>${UFN[u]}</option>`).join('')}</select><select id="so2"><option value="recent">Mais recentes</option><option value="name" ${S.sort==='name'?'selected':''}>Nome</option><option value="stage" ${S.sort==='stage'?'selected':''}>Etapa mais avançada</option><option value="nota" ${S.sort==='nota'?'selected':''}>Maior nota</option></select></div>
+  <div class="list">${rows.map(r=>{const a=nextAction(r);const st=STAGES[r.stage];return `<div class="row2 glass tilt" data-id="${r.id}"><div class="av" style="--c:${st[1]}">${init(r.name||r.email)}</div><div class="nm"><b>${E(r.name||'(sem nome)')}</b><span class="mut tr">${E(r.email)}</span></div><div class="cl"><span class="bd" style="--c:${st[1]}">${st[0]}</span>${a?.urgent?'<span class="bd warn">parado</span>':''}</div><div class="cl hide-s"><span>${r.ph?E(r.ph.label):'<span class="mut">sem telefone</span>'}</span></div><div class="cl hide-s"><span>${r.payment_method?PAY[r.payment_method]:'<span class="mut">—</span>'}</span></div><div class="cl hide-s mut">${r.ck?.nota?`nota ${r.ck.nota}`:''}</div><div class="cl"><span class="mut" style="font-size:12px">${ago(r.created_at)}</span></div><div class="ac2">${r.ph?`<a class="ib wa" title="Abrir WhatsApp" href="${waUrl(r,'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WA</a>`:''}${a?`<button class="ib" data-rem="${r.id}" title="Enviar lembrete">⏰</button>`:''}</div></div>`}).join('')||'<div class="glass pn"><p class="mut" style="margin:0">Nenhum cliente com esses filtros.</p></div>'}</div>`;
+  $('#q').oninput=e=>{S.filter.q=e.target.value;const p=e.target.selectionStart;clientes();$('#q').focus();$('#q').setSelectionRange(p,p)};
+  [['fs','stage'],['fp','pay'],['fu','uf']].forEach(([id,k])=>$('#'+id).onchange=e=>{S.filter[k]=e.target.value;clientes()});$('#so2').onchange=e=>{S.sort=e.target.value;clientes()};
+  document.querySelectorAll('.row2').forEach(el=>el.onclick=()=>drawer(el.dataset.id));
+  document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const r=D.rows.find(x=>x.id===b.dataset.rem);const a=nextAction(r);remind(r,a,a.msg)});
+  tilt();
+}
+function drawer(id){
+  S.sel=id;const r=S.data.rows.find(x=>x.id===id);if(!r)return;const a=nextAction(r);const st=STAGES[r.stage];const x=r.it?.extra||{};
+  const ig=r.it?.instagram?String(r.it.instagram).replace(/^@/,''):'';
+  const tl=[...r.ev.map(e=>({t:e.created_at,x:{opened:'Abriu o cockpit',scroll_end:'Leu até o fim',pdf_download:'Abriu o guia em PDF',whatsapp_click:'Clicou no WhatsApp',section_view:'Viu a seção '+(e.meta?.k||'')}[e.type]||e.type})),...r.cl.map(c=>({t:c.created_at,x:'Você enviou lembrete: '+c.kind})),{t:r.created_at,x:'Compra cadastrada ('+(r.source==='kiwify'?'Kiwify':'manual')+')'}].sort((p,q)=>new Date(q.t)-new Date(p.t));
+  $('#dr').innerHTML=`<div class="scrim" id="sc"></div><aside class="drw glass"><button class="x" id="xx">✕</button>
+  <div style="display:flex;gap:14px;align-items:center"><div class="av lg" style="--c:${st[1]}">${init(r.name||r.email)}</div><div style="min-width:0"><h2 style="margin:0" class="tr">${E(r.name||'(sem nome)')}</h2><span class="bd" style="--c:${st[1]}">${st[0]}</span></div></div>
+  <div class="ctas">${r.ph?`<a class="btn wa" href="${waUrl(r,'Olá, '+firstName(r)+'!')}" target="_blank" rel="noopener">WhatsApp</a>`:'<span class="mut" style="font-size:13px">Sem telefone cadastrado</span>'}<a class="btn ghost" href="mailto:${E(r.email)}">E-mail</a></div>
+  ${a?`<div class="glass nx"><small class="mut">PRÓXIMA AÇÃO</small><b>${E(a.label)}</b><textarea id="msg">${E(a.msg)}</textarea><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn wa" id="sendr" ${r.ph?'':'disabled'}>Enviar lembrete no WhatsApp</button><button class="btn ghost" id="cpm">Copiar mensagem</button></div><p class="mut" style="font-size:12px;margin:8px 0 0">O WhatsApp abre com a mensagem pronta. Você só aperta enviar. O link da compra vai junto.</p></div>`:''}
+  <h3>Dados</h3><dl class="kv"><dt>E-mail</dt><dd>${E(r.email)}</dd><dt>Telefone</dt><dd>${E(r.phone||'—')}</dd><dt>Local (DDD)</dt><dd>${r.ph?E(r.ph.label)+(r.ph.region?' · '+r.ph.region:''):'—'}</dd><dt>Pagamento</dt><dd>${r.payment_method?PAY[r.payment_method]:'—'}</dd><dt>Valor</dt><dd>${brl(r.order_value)||'—'}</dd><dt>Origem</dt><dd>${r.source==='kiwify'?'Kiwify':'Cadastro manual'}</dd><dt>Compra</dt><dd>${fmt(r.created_at)}</dd><dt>Contatos</dt><dd>${r.contact_count||0}${r.last_contact_at?' · último '+fmt(r.last_contact_at):''}</dd></dl>
+  <button class="btn ghost sm" id="ed">Editar telefone, pagamento e valor</button>
+  ${r.it?`<h3>O que ela informou</h3><dl class="kv"><dt>Instagram</dt><dd><a href="https://instagram.com/${E(ig)}" target="_blank" rel="noopener">${E(r.it.instagram)}</a></dd><dt>LinkedIn</dt><dd>${r.it.linkedin?`<a href="${E(r.it.linkedin)}" target="_blank" rel="noopener">abrir</a>`:'—'}</dd><dt>Área</dt><dd>${E(r.it.area)}</dd><dt>No Google</dt><dd>${E(r.it.google_identifier)}</dd><dt>Quer ajudar</dt><dd>${E(x.publico_alvo||'—')}</dd><dt>Quer oferecer</dt><dd>${E(x.oferta||'—')}</dd><dt>Prints</dt><dd>${A(x.prints).length}</dd></dl>`:'<h3>Formulário</h3><p class="mut">Ainda não preencheu.</p>'}
+  <h3>Cockpit</h3><p>${r.ck?`${E(r.ck.status)}${r.ck.nota?' · nota geral '+r.ck.nota:''}${r.ck.issued_at?' · emitido '+fmt(r.ck.issued_at):''}`:'Não solicitado'}</p>
+  <h3>Anotações</h3><textarea id="nt" placeholder="Anotações internas">${E(r.notes||'')}</textarea><button class="btn ghost sm" id="sn" style="margin-top:8px">Salvar anotação</button>
+  <h3>Linha do tempo</h3><div class="tlx">${tl.map(t=>`<div><i></i><span>${E(t.x)}</span><small>${fmt(t.t)}</small></div>`).join('')}</div></aside>`;
+  const close=()=>{S.sel=null;$('#dr').innerHTML=''};$('#xx').onclick=close;$('#sc').onclick=close;
+  if(a){$('#sendr').onclick=()=>remind(r,a,$('#msg').value);$('#cpm').onclick=()=>{navigator.clipboard?.writeText($('#msg').value);toast('Mensagem copiada.')}}
+  $('#sn').onclick=async()=>{await sb.from('customers').update({notes:$('#nt').value}).eq('id',r.id);r.notes=$('#nt').value;toast('Anotação salva.')};
+  $('#ed').onclick=()=>editModal(r);
+}
+function modal(html){const m=document.createElement('div');m.className='mdl';m.innerHTML=`<div class="scrim"></div><div class="glass box">${html}</div>`;document.body.appendChild(m);m.querySelector('.scrim').onclick=()=>m.remove();return m}
+const fields=(r={})=>`<label>Telefone com DDD</label><input id="mp" placeholder="(51) 99999-9999" value="${E(r.phone||'')}"><small class="hint">O DDD define o local no painel.</small><label>Forma de pagamento</label><select id="mpay"><option value="">Não informado</option>${Object.entries(PAY).map(([k,v])=>`<option value="${k}" ${r.payment_method===k?'selected':''}>${v}</option>`).join('')}</select><label>Valor pago (R$)</label><input id="mv" inputmode="decimal" placeholder="97,99" value="${r.order_value??''}">`;
+function newModal(){const m=modal(`<h2>Novo cliente</h2><p class="sub mut">Libera o acesso na hora, sem depender da Kiwify. Ele entra com o e-mail abaixo.</p><form id="nf"><label>E-mail da compra</label><input id="me" type="email" required><label>Nome</label><input id="mn">${fields()}<label>Anotação</label><input id="mo"><button class="btn" style="width:100%;justify-content:center;margin-top:18px">Liberar acesso</button><div id="mm"></div></form>`);
+  m.querySelector('#nf').onsubmit=async e=>{e.preventDefault();const row={email:m.querySelector('#me').value.trim().toLowerCase(),name:m.querySelector('#mn').value.trim()||null,phone:m.querySelector('#mp').value.trim()||null,payment_method:m.querySelector('#mpay').value||null,order_value:parseFloat(String(m.querySelector('#mv').value).replace(',','.'))||null,notes:m.querySelector('#mo').value||null,source:'manual'};
+    const {error}=await sb.from('customers').insert(row);if(error){m.querySelector('#mm').innerHTML='<div class="msg err">Não foi possível adicionar. Esse e-mail já existe?</div>';return}
+    m.remove();toast('Acesso liberado.');await load();render()}}
+function editModal(r){const m=modal(`<h2>Editar cliente</h2><form id="nf">${fields(r)}<label>Nome</label><input id="mn" value="${E(r.name||'')}"><button class="btn" style="width:100%;justify-content:center;margin-top:18px">Salvar</button></form>`);
+  m.querySelector('#nf').onsubmit=async e=>{e.preventDefault();await sb.from('customers').update({name:m.querySelector('#mn').value.trim()||null,phone:m.querySelector('#mp').value.trim()||null,payment_method:m.querySelector('#mpay').value||null,order_value:parseFloat(String(m.querySelector('#mv').value).replace(',','.'))||null}).eq('id',r.id);m.remove();toast('Salvo.');await load();render();drawer(r.id)}}
+function espera(){const D=S.data;$('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Capacidade esgotada</span><h1 style="margin:0">Lista de espera <span class="mut" style="font-size:18px">${D.wl.length}</span></h1></div></div><div class="glass pn">${D.wl.length?D.wl.map(w=>`<div class="at"><div class="av">${init(w.name||w.email)}</div><div style="flex:1"><b>${E(w.name||w.email)}</b><span class="mut" style="display:block">${E(w.email)} · ${fmt(w.created_at)}</span></div></div>`).join(''):'<p class="mut" style="margin:0">Ninguém na lista. Quem entrar aqui é quem tentou comprar depois do limite mensal.</p>'}</div>`}
+function config(){const D=S.data;$('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Ajustes</span><h1 style="margin:0">Configurações</h1></div></div><form id="lf" class="glass pn" style="max-width:520px"><h3>Limite mensal de análises</h3><p class="mut">Ao atingir o limite, a página de vendas passa a mostrar lista de espera. Hoje: ${D.cap.used} de ${D.cap.limit} usadas neste mês.</p><label>Análises por mês</label><input id="lv" type="number" min="0" value="${D.cap.limit}"><button class="btn" style="margin-top:16px">Salvar</button></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();await sb.from('settings').update({value:+$('#lv').value}).eq('key','monthly_limit');toast('Limite salvo.');await load();config()}}
+function tilt(){document.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*4+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*4+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}})}
 boot();
 </script></body></html>

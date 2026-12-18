@@ -136,3 +136,5 @@ body.auth-on header.top{background:transparent;border-color:transparent;backdrop
 .secure{display:flex;gap:8px;align-items:center;margin-top:16px;color:var(--mut);font-size:12.5px;justify-content:center}
 .stp{display:flex;gap:6px;margin:0 0 18px}.stp i{height:4px;flex:1;border-radius:9px;background:rgba(255,255,255,.14)}.stp i.on{background:linear-gradient(90deg,#E8D3A2,#C9A66B)}
 @media(max-width:900px){.auth{grid-template-columns:1fr;gap:26px;padding:6px 16px 36px}.brandp{text-align:center}.orbitlogo{margin:0 auto 22px;width:120px;height:120px}.orbitlogo .core{inset:30px}.brandp .lead{margin:0 auto}.feats{display:none}.authcard{padding:26px 22px}}
+.post img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.postph{aspect-ratio:4/5;display:grid;place-items:center;background:linear-gradient(145deg,rgba(201,166,107,.18),rgba(255,255,255,.03))}

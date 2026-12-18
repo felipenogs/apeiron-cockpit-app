@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cockpit Apeiron | Relatório completo</title><meta name="robots" content="noindex">
+<title>Cockpit Apeiron | Guia complementar</title><meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#060608">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@300;400;500;600&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14110C;--gold:#A9822F;--gold2:#E8D3A2;--soft:#F6F0E3;--line:#E4DCC8;--mut:#6B6556;--ok:#2F7D52;--bad:#B8473A}
@@ -40,12 +41,13 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}th{backg
 .pitch{background:radial-gradient(120% 120% at 100% 0,#1F5A38,#0A1D12 60%);color:#EFEAE0}.pitch a{color:var(--gold2)}
 @media(max-width:700px){.page{padding:28px 20px 60px}.c3,.c4{grid-template-columns:1fr 1fr}.cover h1{font-size:40px}.ft{left:20px;right:20px}.row{grid-template-columns:100px 1fr 40px}}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:277mm;break-after:page;padding:0 2px 50px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ft svg{filter:brightness(.5) saturate(1.4)}
 @page{size:A4;margin:12mm}
 </style></head><body>
 <div class="bar"><span id="st">Carregando seu relatório…</span><button id="pr" style="display:none">Salvar como PDF</button></div>
 <div id="doc"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="content.js"></script>
+<script src="config.js"></script><script src="content.js"></script><script src="apx.js"></script>
 <script>
 const sb=supabase.createClient(APX.url,APX.key);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,8 +55,8 @@ const N=v=>Math.max(0,Math.min(100,Number(v)||0));
 const A=v=>Array.isArray(v)?v:[];
 const O=x=>typeof x==='string'?{titulo:x,texto:''}:(x||{});
 const C=window.APX_CONTENT;
-let PN=0, WHO='';
-const page=(badge,title,lead,body)=>{PN++;return `<section class="page"><span class="pill">${E(badge)}</span><h2>${E(title)}</h2>${lead?`<p class="lead">${E(lead)}</p>`:''}${body}<div class="ft"><span>Cockpit Apeiron · ${E(WHO)}</span><span>${PN}</span></div></section>`};
+let PN=0, WHO='';const lkf=window.APX_UI.logo(16,'ft');
+const page=(badge,title,lead,body)=>{PN++;return `<section class="page"><span class="pill">${E(badge)}</span><h2>${E(title)}</h2>${lead?`<p class="lead">${E(lead)}</p>`:''}${body}<div class="ft"><span style="display:flex;align-items:center;gap:8px">${lkf} Cockpit Apeiron · ${E(WHO)}</span><span>${PN}</span></div></section>`};
 const cards=(arr,cls='c3',kind='')=>`<div class="g ${cls}">${A(arr).map(x=>{x=O(x);return `<div class="card"><div class="ico ${kind}">${kind==='x'?'✕':kind==='ok'?'✓':'●'}</div><h4>${E(x.titulo)}</h4>${x.texto?`<p>${E(x.texto)}</p>`:''}</div>`}).join('')}</div>`;
 const bl=(arr)=>`<ul class="d">${A(arr).map(t=>{t=O(t);return `<li>${t.titulo&&t.texto?`<b>${E(t.titulo)}:</b> ${E(t.texto)}`:E(t.titulo||t.texto)}</li>`}).join('')}</ul>`;
 const crit=x=>A(x.criterios).map(r=>`<div class="row"><span>${E(r.nome)}</span><div class="meter"><i style="width:${N(r.nota)}%"></i></div><span>${N(r.nota)}</span></div>${r.comentario?`<p class="small" style="margin:-4px 0 8px">${E(r.comentario)}</p>`:''}`).join('');
@@ -70,63 +72,32 @@ const table=(rows)=>A(rows).length?`<table><tr><th>Item</th><th>Hoje</th><th>Com
  const d=ck.data,c=d.canais||{},P=d.pessoa||{};WHO=P.nome||cust.name||'';
  const nm={instagram:'Instagram',linkedin:'LinkedIn',google:'Google',ias:'IAs'};
  const ks=Object.keys(nm).filter(k=>c[k]);
- const arqP=d.arquetipo||{};const prin=String(arqP.principal||'').toLowerCase(),apo=String(arqP.apoio||arqP.secundario||'').toLowerCase();
- const out=[];
+ const pp0=d.proposta_posicionamento||{};const arqP=d.arquetipo||{};const prin=String(arqP.principal||'').toLowerCase(),apo=String(arqP.apoio||arqP.secundario||'').toLowerCase();
+ const out=[];const U=window.APX_UI;
+ const lk=U.logo(30,'f'+Math.random().toString(36).slice(2,5));
  // capa
- PN++;out.push(`<section class="page cover"><span class="pill">${E(P.instagram||'')}${P.linkedin?' · LinkedIn':''}</span><h1>Diagnóstico de<br><em>presença digital</em></h1><p class="lead">Instagram, LinkedIn, Google e IAs: posicionamento, público e plano de ação para ${E(WHO)}${P.area?', '+E(P.area):''}.</p><div class="meta"><div><span>Cliente</span><b>${E(WHO)}</b></div><div><span>Desenvolvido por</span><b>Apeiron Lab</b></div><div><span>Data</span><b>${E(d.gerado_em||'')}</b></div></div></section>`);
- // resumo
- out.push(page('Visão geral','Resumo do diagnóstico',d.resumo?.frase_central,`<div class="g c4">${ks.map(k=>`<div class="card"><div class="big">${N(c[k].nota)}</div><p>${nm[k]}, de 100</p></div>`).join('')}</div><div class="note"><b>Prioridade número 1:</b> ${E(d.resumo?.prioridade_numero_1)}</div><p class="small">As notas são uma leitura do método Apeiron, com critérios explicados em cada canal. Não são uma medição oficial das plataformas.</p>`));
- // perfil hoje (instagram)
- const ph=d.perfil_hoje||{};
- if(ph.metricas||ph.grade) out.push(page('Ponto de partida','O perfil hoje',ph.leitura_titulo||'Leitura do perfil público: bio, destaques, grade e formatos que já aparecem.',`${stats(ph.metricas)}${A(ph.grade).length?`<h3>O que aparece na grade</h3>${cards(ph.grade,'c3')}`:''}${ph.bio_atual?`<div class="card soft" style="margin-top:14px"><b>Bio atual</b><p style="color:var(--ink);white-space:pre-line">${E(ph.bio_atual)}</p></div>`:''}${ph.leitura?`<div class="note">${E(ph.leitura)}</div>`:''}`));
- // pontos fortes e lacunas gerais
- const fortes=A(d.pontos_fortes), lac=A(d.lacunas);
- if(fortes.length) out.push(page('O que já funciona','Pontos fortes','Ativos que você já tem e que sustentam o novo posicionamento.',cards(fortes,'c2','ok')));
- if(lac.length) out.push(page('O que trava','Lacunas de posicionamento','Pontos que explicam por que um bom conteúdo ainda não vira oportunidade.',cards(lac,'c2','x')));
- // público
- const pub=d.publico||{};
- out.push(page('Quem queremos atrair','Público e dores',pub.resumo||pub.quem,`${cards(pub.dores,'c3')}${A(pub.por_que_importa).length?`<h3>Por que o tema importa</h3><div class="g c2">${pub.por_que_importa.map(s=>`<div class="card dark"><div class="big">${E(s.numero)}</div><p style="font-weight:600;color:#fff;font-size:15px">${E(s.texto)}</p><p class="small" style="margin-top:8px">${E(s.fonte)}</p></div>`).join('')}</div>`:''}`));
- // proposta
- const pp=d.proposta_posicionamento||{};
- out.push(page('Direção','Proposta de posicionamento','',`<div class="hero"><small>Posicionamento</small><h3>${E(pp.frase||pp.promessa)}</h3>${pp.descricao?`<p>${E(pp.descricao)}</p>`:''}</div>${A(pp.pilares).length?`<h3>Os pilares</h3>${cards(pp.pilares,'c3')}`:''}${A(pp.como_aparece).length?`<h3>Como isso aparece no perfil</h3>${bl(pp.como_aparece.map(x=>({titulo:x.rotulo,texto:x.texto})))}`:''}`));
- // arquétipo
- out.push(page('Personalidade da marca','Arquétipo','O arquétipo dá consistência ao jeito de falar, ao que se mostra e ao que se evita.',`<div class="g c2"><div class="card dark"><small style="letter-spacing:.14em;color:var(--gold2)">PRINCIPAL</small><div class="big" style="font-size:30px;color:#fff;margin-top:6px">${E(arqP.principal)}</div><p>${E(arqP.descricao_principal||'')}</p></div><div class="card soft"><small style="letter-spacing:.14em;color:var(--gold)">${arqP.apoio||arqP.secundario?'DE APOIO':''}</small><div class="big" style="font-size:30px;color:var(--ink);margin-top:6px">${E(arqP.apoio||arqP.secundario||'')}</div><p>${E(arqP.descricao_apoio||'')}</p></div></div><h3>Por que esse par</h3><p>${E(arqP.justificativa)}</p>${(arqP.como_soa||arqP.como_aparece||arqP.evitar)?`<div class="g c3" style="margin-top:14px"><div class="card"><h4>Como soa</h4>${bl(arqP.como_soa)}</div><div class="card"><h4>Como aparece</h4>${bl(arqP.como_aparece)}</div><div class="card"><h4>O que evitar</h4>${bl(arqP.evitar)}</div></div>`:''}${A(arqP.frases).length?`<h3>Frases que soam como você</h3><div class="g c2">${arqP.frases.map(f=>`<div class="note" style="margin:0">${E(f)}</div>`).join('')}</div>`:''}`));
- // bio e destaques
- const bd=d.bio_e_destaques||{};const ig=c.instagram||{};
- if(bd.bio||ig.bio_sugerida) out.push(page('Vitrine','Bio e destaques sugeridos','',`<div class="g c2"><div><h3 style="margin-top:0">Perfil</h3><div class="card soft">${bd.nome_perfil?`<p class="small">Nome do perfil</p><b>${E(bd.nome_perfil)}</b>`:''}<p class="small" style="margin-top:8px">Bio</p><p style="color:var(--ink);white-space:pre-line">${E(bd.bio||ig.bio_sugerida)}</p></div>${bd.foto_perfil?`<p class="small" style="margin-top:10px">Foto de perfil: ${E(bd.foto_perfil)}</p>`:''}</div>${bd.link_bio?`<div><h3 style="margin-top:0">Link da bio</h3><div class="card soft"><p style="color:var(--ink)">${E(bd.link_bio)}</p></div></div>`:'<div></div>'}</div>${A(bd.destaques||ig.destaques_sugeridos).length?`<h3>Destaques</h3>${cards(bd.destaques||ig.destaques_sugeridos,'c3')}`:''}`));
- // editorias
- if(A(pp.editorias).length) out.push(page('Conteúdo','Editorias','Linhas de conteúdo que dão ao seguidor um motivo claro para voltar.',`<div class="g c2">${pp.editorias.map(e=>`<div class="card"><h4>${E(e.nome)}</h4>${e.percentual?`<span class="tag">${E(e.percentual)} do feed</span>`:''}<p style="margin-top:6px">${E(e.descricao)}</p></div>`).join('')}</div><div class="note">Cada post nasce em uma editoria. O seguidor aprende o padrão e o perfil ganha identidade.</div>`));
- // formatos e funil
- const fm=d.formatos||{};
- if(A(fm.distribuicao).length||A(fm.funil).length) out.push(page('Rotina','Formatos e funil','Cada formato tem um trabalho no caminho até o seu objetivo.',`${A(fm.distribuicao).length?`<h3 style="margin-top:0">Distribuição sugerida no feed</h3>${fm.distribuicao.map(r=>`<div class="row"><span>${E(r.formato)}</span><div class="meter"><i style="width:${N(r.pct)}%"></i></div><span>${N(r.pct)}%</span></div>`).join('')}`:''}${A(fm.funil).length?`<h3>O funil</h3>${cards(fm.funil,'c3')}`:''}${A(fm.regra_de_ouro).length?`<h3>Regra de ouro de cada peça</h3>${bl(fm.regra_de_ouro)}`:''}`));
- // tom de voz
- const tv=d.tom_de_voz||{};
- if(A(tv.falar).length||A(tv.evitar).length) out.push(page('Voz','Tom de voz e cuidados',tv.resumo,`<div class="g c2"><div class="card"><div class="ico ok">✓</div><h4>Falar assim</h4>${bl(tv.falar)}</div><div class="card"><div class="ico x">✕</div><h4>Evitar</h4>${bl(tv.evitar)}</div></div>${A(tv.cuidados).length?`<h3>${E(tv.cuidados_titulo||'Cuidados')}</h3><div class="card soft">${bl(tv.cuidados)}</div>`:''}`));
- // canais
- const chExtra=k=>{const x=c[k];if(k==='instagram')return '';
-  if(k==='linkedin')return `${x.headline_sugerida?`<h3>Headline sugerida</h3><div class="card soft">${E(x.headline_sugerida)}</div>`:''}${x.sobre_sugerido?`<h3>Sobre sugerido</h3><div class="card soft" style="white-space:pre-line">${E(x.sobre_sugerido)}</div>`:''}${table(x.alteracoes)}`;
-  if(k==='google')return `${A(x.resultados).length?`<h3>Primeira página do Google</h3>${x.resultados.map(r=>`<div class="card" style="margin:8px 0"><span class="tag black">${E(r.posicao)}</span> <b>${E(r.titulo)}</b> <span class="tag">${E(r.dono==='proprio'?'seu':r.dono==='homonimo'?'homônimo':'terceiro')}</span><p class="small">${E(r.url)}</p></div>`).join('')}`:''}${x.busca_testada?`<p class="small">Busca testada: “${E(x.busca_testada)}”</p>`:''}`;
-  if(k==='ias')return `<h3>O que cada assistente respondeu</h3><div class="g c3">${A(x.assistentes).map(a=>`<div class="card"><h4>${E(a.nome)}</h4><span class="tag ${a.status==='consultado'?'':'black'}">${a.status==='consultado'?'consultado':'não verificado'}</span>${a.status==='consultado'?`<p style="margin-top:8px">${a.citou_a_pessoa?'Citou você.':'Não citou você.'} ${E(a.resposta_resumida)}</p>`:''}</div>`).join('')}</div>${A(x.o_que_publicar).length?`<h3>O que publicar para as IAs te encontrarem</h3>${bl(x.o_que_publicar)}`:''}`;return ''};
- ks.forEach(k=>{const x=c[k];
-  out.push(page(nm[k],`${nm[k]}: ${N(x.nota)} de 100`,x.leitura||'',`${crit(x)}<div class="g c2"><div><h3>Pontos fortes</h3>${A(x.pontos_fortes).map(t=>`<span class="tag">${E(t)}</span>`).join('')||'<span class="small">Sem itens</span>'}</div><div><h3>Lacunas</h3>${A(x.lacunas).map(t=>`<span class="tag black">${E(t)}</span>`).join('')||'<span class="small">Sem itens</span>'}</div></div>${chExtra(k)}`));});
- // alterações no perfil
- if(A(d.alteracoes).length) out.push(page('Plano','Alterações no perfil','O que muda na vitrine, do jeito que está hoje para o jeito que deve ficar.',`${table(d.alteracoes)}<div class="note">Nenhum post antigo precisa ser apagado.</div>`));
- // plano
+ PN++;out.push(`<section class="page cover"><span style="display:flex;align-items:center;gap:12px">${U.logo(56,'cv')}<span style="letter-spacing:.34em;font-size:13px;font-weight:500">APEIRON <span style="color:#C9A66B;font-weight:300">LAB</span></span></span><h1 style="margin-top:60px">Guia<br><em>complementar</em></h1><p class="lead">Para consultar fora da tela: resumo, checklist, os 12 arquétipos, glossário e fontes. O diagnóstico completo e interativo fica no seu Cockpit online.</p><div class="meta"><div><span>Cliente</span><b>${E(WHO)}</b></div><div><span>Desenvolvido por</span><b>Apeiron Lab</b></div><div><span>Data</span><b>${E(d.gerado_em||'')}</b></div></div></section>`);
+ // resumo + checklist
+ const plan=[...A(d.plano_de_voo)];
+ out.push(page('Resumo','Seu cockpit em uma página',d.resumo?.frase_central,`<div class="g c4">${ks.map(k=>`<div class="card"><div class="big">${N(c[k].nota)}</div><p>${nm[k]}, de 100</p></div>`).join('')}</div><div class="note"><b>Prioridade número 1:</b> ${E(d.resumo?.prioridade_numero_1)}</div><div class="g c2"><div class="card"><h4>Arquétipo</h4><p><b style="color:var(--ink)">${E(arqP.principal||'-')}</b>${arqP.apoio?' com '+E(arqP.apoio):''}</p></div><div class="card"><h4>Posicionamento</h4><p>${E(pp0.frase||pp0.promessa||'')}</p></div></div><h3>Plano de voo para marcar</h3>${plan.map(p=>`<div class="card" style="margin:8px 0;display:flex;gap:14px;align-items:flex-start"><span style="width:22px;height:22px;border:2px solid var(--gold);border-radius:6px;flex:none;margin-top:2px"></span><div><b>${E(p.ordem)}. ${E(p.acao)}</b><p class="small" style="margin:0">${E(p.canal)} · impacto ${E(p.impacto)} · esforço ${E(p.esforco)}</p></div></div>`).join('')||'<p class="small">Sem itens.</p>'}`));
+ // checklist hoje/semana
  const pl=d.plano||{};
- if(pl.hoje||pl.semana) out.push(page('Plano de ação','Hoje e esta semana','Primeiro a vitrine, depois o conteúdo. O que dá para fazer em minutos vem antes.',`${pl.hoje?`<div class="card dark"><span class="tag">Hoje</span><h4 style="font-size:20px">${E(pl.hoje.titulo)}</h4>${bl(A(pl.hoje.itens).map(i=>({titulo:i.negrito,texto:i.texto})))}</div>`:''}${pl.semana?`<div class="card" style="margin-top:14px"><span class="tag black">Esta semana</span><h4 style="font-size:20px">${E(pl.semana.titulo)}</h4>${bl(A(pl.semana.itens).map(i=>({titulo:i.negrito,texto:i.texto})))}</div>`:''}`));
- if(pl.mes) out.push(page('Plano de ação','Este mês',pl.mes.resumo,`${A(pl.mes.semanas).length?`<div class="g c2">${pl.mes.semanas.map((s,i)=>`<div class="card"><span class="tag black">Semana ${i+1}</span><h4>${E(s.titulo)}</h4><p>${E(s.texto)}</p></div>`).join('')}</div>`:''}${A(pl.mes.rotina).length?`<h3>Rotina fixa do mês</h3>${bl(pl.mes.rotina)}`:''}${A(pl.mes.acompanhar).length?`<h3>O que acompanhar</h3>${cards(pl.mes.acompanhar,'c2')}`:''}`));
- // plano de voo (matriz resumida)
- if(A(d.plano_de_voo).length) out.push(page('Prioridades','Plano de voo','Ações ordenadas por impacto e esforço.',`<div class="g">${d.plano_de_voo.map(p=>`<div class="card"><span class="tag black">${E(p.ordem)}</span> <b>${E(p.acao)}</b><p class="small">${E(p.canal)} · impacto ${E(p.impacto)} · esforço ${E(p.esforco)}</p></div>`).join('')}</div>`));
- // arquétipos (biblioteca)
- out.push(page('Biblioteca','Os 12 arquétipos',(C.arq_intro||[])[0]||'',`<div class="note"><b>O seu:</b> ${E(arqP.principal)}${arqP.apoio?' (apoio: '+E(arqP.apoio)+')':''}</div>${(C.arquetipos||[]).map(a=>{const n=a.nome.toLowerCase();return `<div class="arq ${n===prin?'on':''}"><h4>${E(a.nome)}${n===prin?' · o seu principal':n===apo?' · o seu de apoio':''}</h4><p><b>Essência:</b> ${E(a.essencia)}<br><b>Posicionamento:</b> ${E(a.posicionamento)}<br><b>Como postar:</b> ${E(a.postar)}<br><b>Como se vestir:</b> ${E(a.vestir)}</p></div>`}).join('')}`));
+ if(pl.hoje||pl.semana||pl.mes) out.push(page('Plano de ação','Hoje, esta semana e este mês','Marque conforme for fazendo.',`${['hoje','semana'].filter(k=>pl[k]).map(k=>`<h3>${k==='hoje'?'Hoje':'Esta semana'}: ${E(pl[k].titulo)}</h3>${A(pl[k].itens).map(i=>`<div class="card" style="margin:6px 0;display:flex;gap:14px"><span style="width:20px;height:20px;border:2px solid var(--gold);border-radius:6px;flex:none;margin-top:3px"></span><div><b>${E(i.negrito)}</b> ${E(i.texto)}</div></div>`).join('')}`).join('')}${pl.mes?`<h3>Este mês</h3><p>${E(pl.mes.resumo||'')}</p>${A(pl.mes.semanas).map((w,i)=>`<div class="card" style="margin:6px 0"><span class="tag black">Semana ${i+1}</span> <b>${E(w.titulo)}</b><p class="small" style="margin:4px 0 0">${E(w.texto)}</p></div>`).join('')}${A(pl.mes.rotina).length?`<h3>Rotina fixa</h3>${bl(pl.mes.rotina)}`:''}`:''}`));
+ // arquétipos com ilustração
+ const lib=C.arquetipos||[];
+ const archCard=a=>{const n=a.nome.toLowerCase();const me=n.startsWith(prin.split(' ')[0])&&prin;return `<div class="arq ${me?'on':''}" style="display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start"><div style="width:150px;height:150px;border-radius:16px;overflow:hidden">${U.arqArt(a.nome)}</div><div><h4>${E(a.nome)}${me?' · o seu principal':(apo&&n.startsWith(apo.split(' ')[0]))?' · o seu de apoio':''}</h4><p style="font-size:12.5px"><b>Essência:</b> ${E(a.essencia)}<br><b>Posicionamento:</b> ${E(a.posicionamento)}<br><b>Como postar:</b> ${E(a.postar)}<br><b>Como se vestir:</b> ${E(a.vestir)}</p></div></div>`};
+ out.push(page('Biblioteca','Os 12 arquétipos 1/2',(C.arq_intro||[])[0]||'',lib.slice(0,4).map(archCard).join('')));
+ out.push(page('Biblioteca','Os 12 arquétipos 2/2','',lib.slice(4,8).map(archCard).join('')));
+ out.push(page('Biblioteca','Os 12 arquétipos 3/3','',lib.slice(8).map(archCard).join('')+`<p class="small">Arquétipos são um modelo de marketing e branding (Jung; Mark e Pearson, 2001). Não são teste psicológico nem diagnóstico. As sugestões de roupa são de imagem profissional e devem ser adaptadas a você.</p>`));
  // glossário
- out.push(page('Referência','Glossário','Os termos de marketing deste relatório, em linguagem simples.',(C.glossario||[]).map(g=>`<p style="margin:7px 0"><b>${E(g.termo)}:</b> ${E(g.def)}</p>`).join('')));
- // fontes
+ out.push(page('Referência','Glossário','Os termos de marketing usados no seu cockpit, em linguagem simples.',(C.glossario||[]).map(g=>`<p style="margin:7px 0"><b>${E(g.termo)}:</b> ${E(g.def)}</p>`).join('')));
+ // metodologia
+ out.push(page('Transparência','Como a análise foi feita','',`<p>As notas de 0 a 100 são uma leitura do método Apeiron, com critérios descritos em cada canal do cockpit. Não são medições oficiais do Instagram, LinkedIn, Google ou das IAs.</p><h3>O que foi usado</h3>${bl(['Os dados que você informou no formulário.','Os prints e links que você enviou.','Buscas públicas no Google com o seu identificador de busca.','Consultas às IAs que aparecem marcadas como "consultado" no cockpit.'])}<h3>O que não foi verificado</h3><p>Tudo que aparece como "não verificado" não foi consultado. Instagram e LinkedIn limitam a leitura automática, por isso usamos os seus prints e links públicos. Não acessamos contas privadas nem dados que exijam o seu login.</p><div class="note">Os resultados mudam com o tempo. Refaça a leitura depois de aplicar o plano.</div>`));
  if(A(d.fontes).length) out.push(page('Referências','Fontes','',d.fontes.map(f=>`<div class="card" style="margin:10px 0"><h4>${E(f.titulo)}</h4>${f.resumo?`<p>${E(f.resumo)}</p>`:''}<p class="small">${E(f.url)}</p></div>`).join('')));
  // pitch
  PN++;out.push(`<section class="page pitch"><span class="pill" style="background:rgba(255,255,255,.12);color:#fff">Próximo passo</span><h2 style="color:#fff">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2><p style="font-size:16px">${E(d.pitch?.texto)}</p><p>Também oferecemos serviço de social media com acompanhamento de mentoria, para quem prefere ter alguém executando ao lado.</p><p><b>Fale com o Felipe no WhatsApp:</b><br><a href="${E(d.pitch?.whatsapp_url||'https://wa.me/'+APX.whatsapp)}">${E(d.pitch?.whatsapp_url||'https://wa.me/'+APX.whatsapp)}</a></p><div class="ft" style="border-color:rgba(255,255,255,.2);color:#A8A296"><span>Cockpit Apeiron · ${E(WHO)}</span><span>${PN}</span></div></section>`);
  document.getElementById('doc').innerHTML=out.join('');
- document.getElementById('st').textContent=WHO+' · relatório pronto';
+ document.getElementById('st').textContent=WHO+' · guia pronto';
  const b=document.getElementById('pr');b.style.display='';
  b.onclick=()=>{sb.from('events').insert({customer_id:cust.id,type:'pdf_download',meta:{}}).then(()=>{});window.print()};
 })();
