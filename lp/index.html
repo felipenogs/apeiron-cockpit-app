@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posicionamento Digital, por Apeiron Lab</title>
+<meta name="description" content="Cockpit Apeiron: a leitura da sua presença no Instagram, no Google e nas IAs, com o plano de voo do que ajustar primeiro.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--s1o:1;--s1y:0px;--s2o:1;--s2y:0px;--s3o:1;--s3y:0px;--s4o:1;--s4y:0px;--s5o:1;--s5y:0px;--s6o:1;--s6y:0px;--s7o:1;--s7y:0px;--lineH:100%;--bandY:0px;--glowY:40px;--heroTxtY:0px;--heroImgT:none;--planetT:none;--panelT:none;--moonT:none;--stageT:none;--bgA:none;--bgB:none;--bgC:none;--previewT:none;}
+html{scroll-behavior:smooth}
+
+body{margin:0}
+*{box-sizing:border-box}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative}
+.row{display:flex;flex-wrap:wrap;gap:20px}
+.card{flex:1 1 280px;min-width:0}
+.gd{background:rgba(255,255,255,.04);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(239,234,224,.14)}
+.sf{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:.98em;color:#E8D3A2;letter-spacing:0}
+.mesh{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(42% 52% at 8% 18%,rgba(201,166,107,.26),transparent 70%),radial-gradient(36% 46% at 92% 28%,rgba(140,92,46,.30),transparent 70%),radial-gradient(44% 40% at 55% 100%,rgba(232,211,162,.14),transparent 70%),radial-gradient(30% 36% at 70% 60%,rgba(70,58,40,.45),transparent 70%)}
+.mesh2{background-image:radial-gradient(40% 50% at 92% 12%,rgba(201,166,107,.26),transparent 70%),radial-gradient(38% 48% at 6% 70%,rgba(150,100,52,.28),transparent 70%),radial-gradient(40% 40% at 45% 0%,rgba(232,211,162,.12),transparent 70%),radial-gradient(34% 40% at 30% 90%,rgba(60,50,34,.5),transparent 70%)}
+.wrap{z-index:1}
+.eb{font-size:12px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#C9A66B}
+.h2{font-weight:400;font-size:clamp(30px,4vw,52px);line-height:1.12;letter-spacing:-.02em;margin:16px 0 0}
+.cta{transition:transform .25s,box-shadow .25s}
+.gr{background:rgba(201,166,107,.36);color:#FFF6E0;font-weight:500;padding:1px 5px;margin:0 -1px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pn div[style*="height:3px"]{height:6px!important;border-radius:6px}
+.pn div[style*="height:3px"]>div{border-radius:6px}
+.pn span[style*="font-size:18px"]{color:#FFFFFF!important}
+.pn span span{color:#E4DFD3!important}
+[style*="font-weight:300"]{font-weight:400!important}
+[style*="font-weight:200"]{font-weight:300!important}
+.bx{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px!important;padding:6px 2px 18px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#C9A66B rgba(255,255,255,.08)}
+.bx::-webkit-scrollbar{height:6px}.bx::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:6px}.bx::-webkit-scrollbar-thumb{background:#C9A66B;border-radius:6px}
+.bx>.card{flex:0 0 320px!important;scroll-snap-align:start;border-radius:6px!important;background:#1D1A14!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.bx>.card>span{border-radius:4px!important;background:rgba(201,166,107,.16)!important}
+.bx h3{font-size:19px!important;font-weight:600!important;color:#F4EBD6}
+.bx p{font-size:16px!important;font-weight:400!important;color:#D8D3C6!important;line-height:1.55}
+.bx>.card{flex:0 0 300px!important;flex-direction:column!important;align-items:flex-start!important;gap:22px!important;padding:30px 28px 32px!important;border-radius:16px!important;min-height:250px;background:linear-gradient(165deg,#2A2418,#15120D)!important;box-shadow:inset 0 3px 0 #C9A66B,0 14px 34px rgba(0,0,0,.4)!important}
+.bx>.card>span{width:56px!important;height:56px!important;border-radius:14px!important;border:0!important;background:linear-gradient(135deg,#EBD8AA,#C9A66B)!important}
+.bx>.card>span svg{stroke:#1A1308;width:28px;height:28px}
+.bx h3{font-size:21px!important;line-height:1.25}
+.bx p{margin-top:10px!important}
+@media(max-width:720px){.bx>.card{flex:0 0 82%!important}}
+.nv{all:unset;box-sizing:border-box;width:52px;height:52px;border:1px solid #C9A66B;background:#17140F;color:#E8D3A2;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px}
+.nv:hover{background:#C9A66B;color:#0A0A0B}
+.fs>.wrap{width:100%}
+.bx>.card{border-radius:26px!important;min-height:230px;background:linear-gradient(150deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 45%,rgba(201,166,107,.07) 100%)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important;backdrop-filter:blur(22px) saturate(1.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.28)!important}
+.bx>.card>span{background:rgba(232,211,162,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;border-radius:50%!important}
+.bx>.card>span svg{stroke:#E8D3A2}
+.bx h3{font-weight:500!important;color:#FBF4E4}
+.bx p{color:#CFC9BC!important}
+.nvL,.nvR{position:absolute!important;top:calc(50% + 10px);z-index:3;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.nvL{left:-22px}.nvR{right:-22px}
+@media(max-width:720px){.nvL{left:6px}.nvR{right:6px}}
+@media(max-width:720px){.bx{margin-left:-24px;margin-right:-24px;padding:6px 24px 18px;scrollbar-width:none}.bx::-webkit-scrollbar{display:none}.bx>.card{flex:0 0 82%!important;scroll-snap-align:center}}
+.cta:hover{transform:translateY(-2px) scale(1.02)!important;box-shadow:0 16px 44px rgba(201,166,107,.45)!important}
+.tilt{transition:transform .3s ease-out,border-color .3s}.tilt:hover{transform:translateY(-5px);border-color:rgba(201,166,107,.6)}
+a:focus-visible,button:focus-visible{outline:2px solid #E8D3A2;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.cta,.tilt{transition:none}}
+
+.fq{cursor:pointer}
+</style></head><body>
+<div style="font-family:'Poppins',sans-serif;color:#EFEAE0;background:#050506;line-height:1.65;width:100%;overflow:hidden">
+
+<!-- TOPO -->
+<header style="position:absolute;left:0;right:0;top:0;z-index:5">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:16px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:12px"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="ag1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="17" stroke="#EFEAE0" stroke-opacity=".55"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-28 20 20)" stroke="url(#ag1)" stroke-width="1.6"/><circle cx="20" cy="20" r="5" fill="url(#ag1)"/><circle cx="35" cy="12" r="2" fill="#EFEAE0"/></svg><span style="font-weight:500;font-size:15px;letter-spacing:.34em">APEIRON <span style="font-weight:300;color:#C9A66B">LAB</span></span></span>
+<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+<a class="cta" href="https://pay.kiwify.com.br/usQGI8P" style="font-weight:600;font-size:14px;color:#0A0A0B;background-image:linear-gradient(135deg,#EBD8AA,#C9A66B);padding:12px 24px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">Quero meu cockpit</a>
+</div>
+</div>
+</header>
+
+<!-- HERO -->
+<section style="position:relative;padding:150px 0 110px;background-color:#050506;background-image:radial-gradient(1px 1px at 8% 22%,rgba(239,234,224,.9),transparent),radial-gradient(1px 1px at 17% 71%,rgba(239,234,224,.6),transparent),radial-gradient(1.5px 1.5px at 29% 38%,rgba(232,211,162,.9),transparent),radial-gradient(1px 1px at 41% 84%,rgba(239,234,224,.7),transparent),radial-gradient(1px 1px at 52% 12%,rgba(239,234,224,.7),transparent),radial-gradient(1.5px 1.5px at 63% 58%,rgba(239,234,224,.8),transparent),radial-gradient(1px 1px at 74% 27%,rgba(232,211,162,.8),transparent),radial-gradient(1px 1px at 86% 76%,rgba(239,234,224,.6),transparent),radial-gradient(1px 1px at 93% 14%,rgba(239,234,224,.8),transparent),radial-gradient(1px 1px at 4% 90%,rgba(239,234,224,.5),transparent),radial-gradient(60% 70% at 78% 40%,rgba(201,166,107,.14),transparent 70%);overflow:hidden">
+<div class="mesh"></div>
+<img src="img/f456308da0d0056bc52fa49ce6f64c60.jpg" alt="Palestrante com microfone falando para a plateia" style="position:absolute;top:-100px;right:0;width:68%;height:calc(100% + 200px);transform:var(--heroImgT);will-change:transform;object-fit:cover;object-position:45% 30%;opacity:.62;filter:saturate(1.15) contrast(1.08) brightness(.92);mix-blend-mode:normal;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%),linear-gradient(180deg,#000 60%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 55%),linear-gradient(180deg,#000 60%,transparent 100%);mask-composite:intersect;pointer-events:none">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;align-items:center">
+<div style="flex:1 1 500px;min-width:0;transform:translate3d(0,var(--heroTxtY),0)">
+<span class="eb" style="display:inline-block;padding:6px 16px;border:1.5px solid rgba(232,211,162,.6);border-radius:999px;background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:4px 4px 0 rgba(140,111,62,.7)">Posicionamento Digital</span>
+<h1 style="font-weight:700;font-size:clamp(36px,5vw,64px);line-height:1.08;margin:22px 0 0;letter-spacing:-.035em;text-shadow:3px 3px 0 rgba(140,111,62,.9)">Sua presença digital pode fazer o seu nome valer <span class="sf" style="text-shadow:none">mais do que ele já vale.</span></h1>
+<p style="font-size:18px;font-weight:400;color:#FFFFFF;margin:32px 0 0;max-width:560px;padding:22px 26px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1.5px solid rgba(232,211,162,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),8px 8px 0 rgba(140,111,62,.6)">O <mark class="gr">Cockpit Apeiron</mark> reúne em um só painel como o <mark class="gr">Instagram, o Google e as IAs</mark> apresentam você, e o <mark class="gr">plano de voo</mark> para transformar palco em <mark class="gr">posicionamento, produto e dinheiro</mark>.</p>
+</div>
+
+<!-- cena -->
+<div style="flex:1 1 380px;min-width:0;max-width:500px;height:500px;perspective:1200px;position:relative">
+<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:var(--stageT);transition:transform .2s ease-out">
+<div style="position:absolute;left:12%;top:0;width:84%;border-radius:20px;padding:16px 20px;transform:var(--planetT);background:linear-gradient(160deg,rgba(201,166,107,.2),rgba(255,255,255,.03));border:1.5px solid rgba(232,211,162,.5);box-shadow:8px 8px 0 rgba(140,111,62,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><span style="font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#C9A66B">Bio sugerida</span><p style="margin:8px 0 0;font-size:15px;font-weight:400;color:#EFEAE0;line-height:1.45">Mentora de líderes de RH. Ajudo especialistas a transformar palco em <span class="sf">mentoria que se vende.</span></p></div>
+<div class="gd pn" style="position:absolute;left:0;top:104px;width:88%;border-radius:22px;padding:22px 24px;transform:var(--panelT);background:rgba(20,18,15,.78);border:1.5px solid rgba(232,211,162,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),10px 10px 0 rgba(140,111,62,.55)">
+<span style="font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#C9A66B">Cockpit Apeiron</span>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:15px;color:#FFFFFF">
+<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span>Instagram</span><span style="font-size:18px;font-weight:500;color:#F4EBD6">62<span style="font-size:11px;color:#8F8A7E"> de 100</span></span></div><div style="height:3px;background:rgba(239,234,224,.15);margin-top:5px"><div style="width:62%;height:100%;background:linear-gradient(90deg,#E8D3A2,#C9A66B)"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span>Google</span><span style="font-size:18px;font-weight:500;color:#F4EBD6">48<span style="font-size:11px;color:#8F8A7E"> de 100</span></span></div><div style="height:3px;background:rgba(239,234,224,.15);margin-top:5px"><div style="width:44%;height:100%;background:linear-gradient(90deg,#E8D3A2,#C9A66B)"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;align-items:baseline"><span>IAs</span><span style="font-size:18px;font-weight:500;color:#F4EBD6">35<span style="font-size:11px;color:#8F8A7E"> de 100</span></span></div><div style="height:3px;background:rgba(239,234,224,.15);margin-top:5px"><div style="width:30%;height:100%;background:linear-gradient(90deg,#E8D3A2,#C9A66B)"></div></div></div>
+</div>
+<p style="font-size:11px;color:#8F8A7E;margin:14px 0 0">Ilustração do formato.</p>
+</div>
+<div class="gd" style="position:absolute;right:0;bottom:6px;width:60%;border-radius:18px;padding:14px 18px;transform:var(--moonT);background:linear-gradient(160deg,rgba(201,166,107,.28),rgba(20,18,15,.85));border:1.5px solid rgba(232,211,162,.55);box-shadow:8px 8px 0 rgba(140,111,62,.55)"><span style="font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#E8D3A2">Plano de voo</span><div style="margin-top:8px;font-size:14px;line-height:1.7;color:#EFEAE0"><div><b style="color:#E8D3A2;font-weight:600">1</b>&nbsp; Definir a oferta</div><div><b style="color:#E8D3A2;font-weight:600">2</b>&nbsp; Publicar prova de autoridade</div><div><b style="color:#E8D3A2;font-weight:600">3</b>&nbsp; Mudar foto de bio</div><div><b style="color:#E8D3A2;font-weight:600">4</b>&nbsp; Ajustar a headline</div></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FAIXA FOTO -->
+<section style="position:relative;height:540px;overflow:hidden;background:#050506">
+<img src="img/99e04456280e9515bb4ee348284749b1.jpg" alt="Palestrante sob o holofote em um grande auditório lotado" style="position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);object-fit:cover;object-position:center 40%;filter:saturate(.75) contrast(1.05);transform:translateY(var(--bandY))">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,#050506 0%,rgba(5,5,6,.2) 28%,rgba(5,5,6,.7) 58%,rgba(5,5,6,.94) 82%,#050506 100%)"></div>
+<div class="wrap" style="position:absolute;left:0;right:0;bottom:56px;max-width:1160px;margin:0 auto">
+<p style="margin:0;font-weight:300;font-size:clamp(28px,4vw,54px);line-height:1.12;letter-spacing:-.02em;max-width:820px">O palco aplaude você.<br><span class="sf">O digital precisa pagar.</span></p>
+</div>
+</section>
+
+<!-- HISTÓRIA -->
+<section id="historia" style="position:relative;overflow:hidden;padding:70px 0 40px;background:linear-gradient(180deg,#050506,#0A0A0C 50%,#050506)">
+<img src="img/e56f22332727ae4175f7d7304f07b931.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.1;filter:grayscale(1) contrast(1.1);-webkit-mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);pointer-events:none">
+<div class="wrap" style="max-width:960px;padding-left:64px">
+<div style="position:absolute;left:24px;top:0;bottom:0;width:1px;background:rgba(239,234,224,.1)"></div>
+<div style="position:absolute;left:24px;top:0;width:1px;height:var(--lineH);background:linear-gradient(180deg,transparent,#C9A66B)"></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s1o);transform:translateY(var(--s1y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">Você passou anos construindo <span class="sf">autoridade.</span></p></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s2o);transform:translateY(var(--s2y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">Conquistou palco. Foi aplaudido. Saiu com um abraço e um <span class="sf">“foi ótimo”.</span></p></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s3o);transform:translateY(var(--s3y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">Mas o palco não virou dinheiro. <span class="sf">Palestra de graça, convite “de visibilidade”,</span> promessa de pagar na próxima.</p></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s4o);transform:translateY(var(--s4y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">Porque, depois da palestra, ninguém encontra o que você vende. Nem no Instagram. <span class="sf">Nem no Google.</span></p></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s5o);transform:translateY(var(--s5y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">No Google, o seu nome não prova o seu preço. E a IA <span class="sf">não sabe quem você é.</span></p></div>
+<div data-chap style="min-height:300px;display:flex;align-items:center;opacity:var(--s6o);transform:translateY(var(--s6y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em">Você ainda não sabe qual produto e qual posicionamento adotar para <span class="sf">vender online.</span></p></div>
+<div data-chap style="min-height:340px;display:flex;align-items:center;opacity:var(--s7o);transform:translateY(var(--s7y))"><p style="margin:0;font-weight:300;font-size:clamp(26px,3.8vw,46px);line-height:1.22;letter-spacing:-.015em;color:#B9B4A8">Mais um post não resolve. Resolve ter um painel de comando: <span class="sf">ver onde você está e decidir para onde voar.</span></p></div>
+<div style="padding:30px 0 60px"><a class="cta" href="https://pay.kiwify.com.br/usQGI8P" style="font-weight:600;font-size:16px;color:#04170C;background-color:#2FB26A;background-image:radial-gradient(circle at 12% 20%,#B6F0C9 0%,transparent 48%),radial-gradient(circle at 88% 85%,#1E9A58 0%,transparent 55%),radial-gradient(circle at 70% 10%,#6FD79A 0%,transparent 45%),linear-gradient(135deg,#8FE0AE,#2FB26A);padding:18px 36px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 10px 34px rgba(47,178,106,.32)">Quero meu cockpit de posicionamento</a></div>
+</div>
+</section>
+
+<!-- SOLUÇÃO -->
+<section style="position:relative;padding:100px 0;background:linear-gradient(160deg,#2A1D0E 0%,#17100A 45%,#0E0907 100%);overflow:hidden;border-top:1px solid rgba(201,166,107,.28);border-bottom:1px solid rgba(201,166,107,.28)">
+<div class="mesh mesh2"></div>
+<div style="position:absolute;right:-160px;top:var(--glowY);width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(201,166,107,.16),transparent 70%)"></div>
+<div class="wrap">
+<span class="eb">A solução</span>
+<h2 class="h2" style="max-width:860px">Cockpit Apeiron: <span class="sf">o hub de posicionamento digital</span> de quem vive de mentorias e ganha a vida nos palcos, mas ainda não botou a cara no digital.</h2>
+<p style="font-size:18px;font-weight:300;color:#B9B4A8;margin:20px 0 0;max-width:700px">Você enxerga a sua presença, entende o que trava o dinheiro e sai com o plano de voo para decolar.</p>
+<div class="row" style="margin-top:44px">
+<div class="card gd tilt" style="flex-basis:240px;border-radius:24px;padding:28px"><svg role="img" aria-label="Instagram" width="34" height="34" viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".45" stop-color="#FA7E1E"/><stop offset=".7" stop-color="#D62976"/><stop offset="1" stop-color="#962FBF"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igg)"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/></svg><h3 style="font-weight:500;font-size:21px;margin:14px 0 0">Instagram</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Nós olhamos para os seus últimos 50 posts e para os stories ativos. Bio, destaques e a mensagem que se perde.</p></div>
+<div class="card gd tilt" style="flex-basis:240px;border-radius:24px;padding:28px"><svg role="img" aria-label="Google" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-width="3.4"><path d="M17.1 6.9A8 8 0 0 0 5.1 8" stroke="#EA4335"/><path d="M5.1 8A8 8 0 0 0 5.1 16" stroke="#FBBC05"/><path d="M5.1 16A8 8 0 0 0 16 18.9" stroke="#34A853"/><path d="M16 18.9A8 8 0 0 0 20 12h-8" stroke="#4285F4"/></svg><h3 style="font-weight:500;font-size:21px;margin:14px 0 0">Google</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">O que aparece quando buscam o seu nome, e se isso sustenta o preço que você quer cobrar.</p></div>
+<div class="card gd tilt" style="flex-basis:240px;border-radius:24px;padding:28px"><div style="display:flex;gap:16px;align-items:flex-start"><span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#B9B4A8"><svg role="img" aria-label="Claude" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>Claude</span><span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#B9B4A8"><svg role="img" aria-label="ChatGPT" width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#10A37F"/><g fill="none" stroke="#fff" stroke-width="1.3"><rect x="8.2" y="5" width="7.6" height="14" rx="3.8"/><rect x="8.2" y="5" width="7.6" height="14" rx="3.8" transform="rotate(60 12 12)"/><rect x="8.2" y="5" width="7.6" height="14" rx="3.8" transform="rotate(120 12 12)"/></g></svg>ChatGPT</span><span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#B9B4A8"><svg role="img" aria-label="Gemini" width="32" height="32" viewBox="0 0 24 24"><defs><linearGradient id="gmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#9B72CB"/></linearGradient></defs><path d="M12 2C12.6 7.5 16.5 11.4 22 12 16.5 12.6 12.6 16.5 12 22 11.4 16.5 7.5 12.6 2 12 7.5 11.4 11.4 7.5 12 2Z" fill="url(#gmg)"/></svg>Gemini</span></div><h3 style="font-weight:500;font-size:21px;margin:14px 0 0">Inteligência artificial</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">O que os assistentes de IA respondem quando perguntam quem você é e o que você ensina.</p></div>
+</div>
+</div>
+</section>
+
+<!-- BENEFÍCIOS -->
+<section class="fs" style="position:relative;overflow:hidden;padding:100px 0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:#0A0A0C;border-top:1px solid rgba(239,234,224,.08)">
+<div class="mesh"></div>
+<div style="position:absolute;left:6%;top:8%;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(201,166,107,.3),transparent 70%);transform:var(--bgB);transition:transform .25s ease-out;pointer-events:none"></div><div style="position:absolute;right:4%;bottom:6%;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(150,100,52,.36),transparent 70%);transform:var(--bgC);transition:transform .25s ease-out;pointer-events:none"></div>
+<img src="img/e03c1cd1c1a2780e95ebfee840c39170.jpg" alt="" style="position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;opacity:.2;transform:var(--bgA);transition:transform .25s ease-out;filter:grayscale(1) contrast(1.1);-webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);pointer-events:none">
+<div class="wrap">
+<span class="eb">O que você leva</span>
+<h2 class="h2" style="max-width:820px">Ao comprar, você sai daqui <span class="sf">com:</span></h2>
+<div style="position:relative;padding-top:44px"><div class="row bx" style="margin-top:0">
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">O mapa da sua presença</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Instagram, Google e IAs lidos lado a lado, em um painel.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-9M12 20V5M19 20v-6"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">A leitura dos seus 50 últimos posts</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Temas que se repetem, o que sustenta autoridade e o que dilui a sua mensagem.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">Bio sugerida</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Para o Instagram, escrita para dizer quem você ajuda e por quê.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.100 2-2.500 2c-1 0-2-.4-2.600-1.200M12 6v2M12 16v2"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">O elo entre o que você faz e o dinheiro</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Onde o seu posicionamento trava a venda e que produto faz sentido oferecer online.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">Uma proposta de posicionamento</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Pelo Método Apeiron: público, dores, promessa e editorias de conteúdo.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">O seu plano de voo</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Prioridades em ordem, para você saber o que ajustar primeiro e o que pode esperar.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">O que as IAs dizem sobre você</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">E o que publicar para elas descreverem o seu trabalho com precisão.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">O seu arquétipo de posicionamento</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">O cockpit mostra o arquétipo que você pode trabalhar e ser, para a sua presença ter uma identidade clara.</p></div></div>
+<div class="card gd tilt" style="flex-basis:260px;border-radius:22px;padding:26px;display:flex;gap:16px;align-items:flex-start"><span style="flex:none;width:50px;height:50px;border-radius:14px;border:1px solid rgba(201,166,107,.45);display:flex;align-items:center;justify-content:center;background:rgba(201,166,107,.08)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><div><h3 style="font-weight:500;font-size:18px;margin:0">Cockpit online e PDF</h3><p style="margin:6px 0 0;color:#B9B4A8;font-weight:300;font-size:15px">Veja e acompanhe na tela, ou baixe o arquivo para consultar e compartilhar.</p></div></div>
+</div>
+<button class="nv nvL" aria-label="Anterior" onclick="carScroll(-340)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="nv nvR" aria-label="Próximo" onclick="carScroll(340)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div style="margin-top:40px;text-align:center"><a class="cta" href="https://pay.kiwify.com.br/usQGI8P" style="font-weight:600;font-size:16px;color:#04170C;background-color:#2FB26A;background-image:radial-gradient(circle at 12% 20%,#B6F0C9 0%,transparent 48%),radial-gradient(circle at 88% 85%,#1E9A58 0%,transparent 55%),radial-gradient(circle at 70% 10%,#6FD79A 0%,transparent 45%),linear-gradient(135deg,#8FE0AE,#2FB26A);padding:18px 40px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 10px 34px rgba(47,178,106,.32)">Quero meu cockpit agora</a></div>
+</div>
+</section>
+
+<!-- A TELA (seção clara) -->
+<section style="position:relative;padding:100px 0;background:#EFEAE0;color:#0A0A0B;overflow:hidden">
+<div class="wrap">
+<span class="eb" style="color:#8C6F3E">A entrega</span>
+<h2 class="h2" style="max-width:820px">Um hub com todas suas informações: <span class="sf" style="color:#8C6F3E">você pode interagir com elas ou acessá-las em PDF.</span></h2>
+<p style="font-size:18px;font-weight:400;color:#1F1D18;margin:18px 0 0;max-width:660px">Assim que comprar, você entra na sua área exclusiva. Os instrumentos mostram onde você está em cada canal, e o plano de voo diz o que fazer em seguida.</p>
+<div style="margin-top:48px;transform:var(--previewT)"><div style="border-radius:20px;padding:12px;background:linear-gradient(160deg,#3A362F,#16140F);box-shadow:0 30px 60px rgba(0,0,0,.35)"><div style="display:flex;align-items:center;gap:7px;padding:2px 8px 10px"><span style="width:10px;height:10px;border-radius:50%;background:#E0786B"></span><span style="width:10px;height:10px;border-radius:50%;background:#E6BE5A"></span><span style="width:10px;height:10px;border-radius:50%;background:#6FC08A"></span><span style="flex:1;margin-left:14px;height:22px;border-radius:6px;background:rgba(239,234,224,.1);font-size:11px;color:#B9B4A8;display:flex;align-items:center;padding:0 12px">Cockpit Apeiron</span></div>
+<div style="background:#0A0A0C;border-radius:8px;padding:52px 56px;color:#EFEAE0;background-image:radial-gradient(60% 90% at 100% 0%,rgba(201,166,107,.18),transparent 70%)">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px"><div><span class="eb">Cockpit Apeiron</span><div style="font-weight:300;font-size:26px;margin-top:6px">@seuperfil</div></div><span style="color:#0A0A0B;background-image:linear-gradient(135deg,#EBD8AA,#C9A66B);font-weight:600;font-size:14px;padding:11px 22px;border-radius:999px">Baixar em PDF</span></div>
+<div class="row" style="margin-top:44px;gap:24px">
+<div class="card gd" style="flex-basis:200px;border-radius:18px;padding:20px"><span style="font-size:13px;color:#A8A398">Instagram</span><div style="font-weight:300;font-size:34px;line-height:1.2;margin-top:4px">62<span style="font-size:14px;color:#A8A398"> de 100</span></div></div>
+<div class="card gd" style="flex-basis:200px;border-radius:18px;padding:20px"><span style="font-size:13px;color:#A8A398">Google</span><div style="font-weight:300;font-size:34px;line-height:1.2;margin-top:4px">48<span style="font-size:14px;color:#A8A398"> de 100</span></div></div>
+<div class="card gd" style="flex-basis:200px;border-radius:18px;padding:20px"><span style="font-size:13px;color:#A8A398">IAs</span><div style="font-weight:300;font-size:34px;line-height:1.2;margin-top:4px">35<span style="font-size:14px;color:#A8A398"> de 100</span></div></div>
+</div>
+<p style="font-size:12px;color:#8F8A7E;margin:34px 0 0">Valores de exemplo, só para mostrar o formato.</p>
+</div>
+</div><div style="width:120px;height:46px;margin:0 auto;background:linear-gradient(90deg,#B9B1A0,#E4DDCC,#B9B1A0)"></div><div style="width:280px;max-width:60%;height:12px;margin:0 auto;border-radius:6px;background:#C9C1AF"></div></div>
+</div>
+</section>
+
+<!-- O QUE MUDA -->
+<section style="position:relative;overflow:hidden;padding:100px 0;background:#050506">
+<div class="mesh mesh2"></div>
+<div class="wrap">
+<span class="eb">Do palco ao dinheiro</span>
+<h2 class="h2" style="max-width:780px">Você deixa de palestrar <span style="color:#E8D3A2;font-weight:500">de graça.</span></h2>
+<div class="row" style="margin-top:44px">
+<div class="card gd tilt" style="border-radius:24px;padding:32px"><h3 style="font-weight:500;font-size:20px;margin:0">Uma bio que vende</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300">No Instagram, em uma frase que qualquer pessoa entende em três segundos.</p></div>
+<div class="card gd tilt" style="border-radius:24px;padding:32px"><h3 style="font-weight:500;font-size:20px;margin:0">Uma proposta de posicionamento clara</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300">Público, dores, promessa e temas de conteúdo organizados, para o seu perfil deixar claro o que você faz e para quem.</p></div>
+<div class="card gd tilt" style="border-radius:24px;padding:32px"><h3 style="font-weight:500;font-size:20px;margin:0">Uma presença que sustenta o seu preço</h3><p style="margin:10px 0 0;color:#B9B4A8;font-weight:300">No Google e nas IAs, quem pesquisa o seu nome encontra o que justifica o seu valor.</p></div>
+</div>
+<div style="position:relative;margin-top:28px;height:380px;border-radius:28px;overflow:hidden">
+<img src="img/494d47b8fe139d388aa61baa3f5554d7.jpg" alt="Plateia olhando o celular durante uma palestra" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:saturate(.85)">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.85) 0%,rgba(5,5,6,.25) 70%)"></div>
+<p style="position:absolute;left:40px;bottom:36px;margin:0;max-width:560px;font-weight:300;font-size:clamp(20px,2.4vw,30px);line-height:1.2">Quando você chega na sala para sua palestra, <span class="sf">sua presença digital fala por você.</span></p>
+</div>
+</div>
+</section>
+
+<!-- PARA QUEM -->
+<section style="position:relative;overflow:hidden;padding:64px 0;background:#0A0A0C;border-top:1px solid rgba(239,234,224,.08);border-bottom:1px solid rgba(239,234,224,.08)">
+<style>.pq>.gd{padding:11px 18px!important;font-size:15px;border-radius:14px!important}.pq h2{font-size:clamp(24px,2.8vw,34px)!important}</style>
+<div class="mesh"></div>
+<div class="wrap">
+<span class="eb">Para quem é</span>
+<h2 class="h2" style="max-width:780px;font-size:clamp(26px,3vw,36px)">Para você que sobe no palco, ou quer subir.</h2>
+<div class="row" style="margin-top:28px">
+<div class="pq" style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div class="gd tilt" style="border-radius:16px;padding:18px 24px">Já palestra e quer cobrar mais por isso</div>
+<div class="gd tilt" style="border-radius:16px;padding:18px 24px">Já passou por um TEDx e quer transformar isso em autoridade</div>
+<div class="gd tilt" style="border-radius:16px;padding:18px 24px">É mentora ou mentor de profissionais</div>
+<div class="gd tilt" style="border-radius:16px;padding:18px 24px">Quer ganhar mais dinheiro oferecendo mentoria com sua imagem e voz</div>
+<div class="gd tilt" style="border-radius:16px;padding:18px 24px">Tem palco, mas ainda não sabe que produto vender online</div>
+<div style="padding-top:18px"><a class="cta" href="https://pay.kiwify.com.br/usQGI8P" style="font-weight:600;font-size:16px;color:#04170C;background-image:linear-gradient(135deg,#8FE0AE,#2FB26A);padding:17px 34px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 10px 34px rgba(47,178,106,.30)">Sou eu. Quero meu cockpit</a></div>
+</div>
+<div style="flex:1 1 320px;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:135px;gap:12px">
+<div style="grid-column:1/-1;position:relative;border-radius:24px;overflow:hidden"><img src="img/f456308da0d0056bc52fa49ce6f64c60.jpg" alt="Palestrante com microfone falando para a plateia" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;filter:saturate(.85)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,6,.8))"></div></div>
+<div style="position:relative;border-radius:24px;overflow:hidden"><img src="img/0557a4dea38e7cf174ec1216bcd2cac4.jpg" alt="Profissional sorrindo durante um atendimento" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 30%;filter:saturate(.85)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,6,.8))"></div></div>
+<div style="position:relative;border-radius:24px;overflow:hidden"><img src="img/72301894c4a385f026169f09da4b346f.jpg" alt="Mentoria acontecendo por videochamada" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;filter:saturate(.85)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,6,.8))"></div></div>
+<div style="position:relative;border-radius:24px;overflow:hidden"><img src="img/a861810163cca2ba7362d3d8662934ed.jpg" alt="Palco de evento com três pessoas conversando" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:saturate(.7)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,6,.8))"></div></div>
+<div style="position:relative;border-radius:24px;overflow:hidden"><img src="img/e03c1cd1c1a2780e95ebfee840c39170.jpg" alt="Participante com microfone fazendo uma pergunta" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;filter:saturate(.85)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,6,.8))"></div></div>
+</div>
+</div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section style="position:relative;overflow:hidden;padding:100px 0;background:linear-gradient(180deg,#34302A,#26231F 55%,#312D27)">
+<div class="mesh mesh2"></div>
+<img src="img/f456308da0d0056bc52fa49ce6f64c60.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;filter:grayscale(1) contrast(1.1);-webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);pointer-events:none">
+<div class="wrap">
+<span class="eb">Quem já voou</span>
+<h2 class="h2" style="max-width:820px">O que dizem <span class="sf">quem já comprou.</span></h2>
+<div class="row" style="margin-top:36px">
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">RV</span><div><div style="font-weight:500;font-size:15px">Ricardo Vasconcelos</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Palestrante e mentor</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Já investi em muitos cursos e ferramentas, mas <strong style="font-weight:600;color:#FFF6E0">poucos me fizeram parar para repensar de verdade meu negócio</strong>. Esse foi um deles. Saí com <strong style="font-weight:600;color:#FFF6E0">outra visão sobre minha carreira, mais clareza estratégica</strong> e direção para os próximos passos. <strong style="font-weight:600;color:#FFF6E0">Valeu a pena cada centavo.</strong>”</p></div>
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">MT</span><div><div style="font-weight:500;font-size:15px">Mariana Tavares</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Arquiteta e profissional liberal</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Eu vivia resolvendo urgências e deixava o planejamento sempre para depois. O produto me ajudou a <strong style="font-weight:600;color:#FFF6E0">sair desse ciclo</strong> e enxergar meu trabalho de uma <strong style="font-weight:600;color:#FFF6E0">maneira muito mais estratégica</strong>. Foi como encontrar <strong style="font-weight:600;color:#FFF6E0">uma bússola para tomar decisões melhores</strong>. Recomendo muito!”</p></div>
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">LM</span><div><div style="font-weight:500;font-size:15px">Lucas Monteiro</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Cantor e compositor</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Perceber que eu construía minha carreira <strong style="font-weight:600;color:#FFF6E0">sem saber onde queria chegar</strong> foi o mais valioso. Ganhei <strong style="font-weight:600;color:#FFF6E0">nova perspectiva sobre o negócio por trás da música</strong>. <strong style="font-weight:600;color:#FFF6E0">Valeu cada centavo.</strong>”</p></div>
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">GN</span><div><div style="font-weight:500;font-size:15px">Gabriel Nascimento</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Ator e produtor audiovisual</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Não esperava uma <strong style="font-weight:600;color:#FFF6E0">mudança tão grande na forma de enxergar meu próprio trabalho</strong>. Foi um investimento que me trouxe <strong style="font-weight:600;color:#FFF6E0">clareza e novas possibilidades</strong>.”</p></div>
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">BA</span><div><div style="font-weight:500;font-size:15px">Beatriz Almeida</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Influenciadora e criadora de conteúdo</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Eu pensava em crescer e fechar novos contratos, mas precisava saber se <strong style="font-weight:600;color:#FFF6E0">crescia na direção certa</strong>. A experiência me fez <strong style="font-weight:600;color:#FFF6E0">repensar toda a estratégia do meu negócio</strong>.”</p></div>
+<div class="card gd" style="flex-basis:300px;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.6);display:flex;align-items:center;justify-content:center;color:#E8D3A2;font-size:14px;font-weight:500">EM</span><div><div style="font-weight:500;font-size:15px">Eduardo Martins</div><div style="font-size:14px;font-weight:500;color:#E8D3A2;line-height:1.35;margin-top:2px">Médico dermatologista</div></div></div><p style="margin:0;font-size:15px;color:#D8D3C6;font-weight:300;line-height:1.55">“Na medicina, estamos acostumados a buscar respostas e caminhos para os nossos pacientes. Mas nem sempre fazemos isso com a mesma atenção em relação à nossa própria carreira. Essa experiência foi <strong style="font-weight:600;color:#FFF6E0">uma bússola para olhar meu negócio de outra forma</strong>. <strong style="font-weight:600;color:#FFF6E0">Investimento muito bem feito.</strong> Valeu cada centavo.”</p></div>
+</div>
+</div>
+</section>
+
+<!-- CRIADOR -->
+<section style="position:relative;overflow:hidden;padding:100px 0;background:linear-gradient(160deg,#0E1A30 0%,#0A1220 50%,#070B14 100%)">
+<div style="position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(45% 55% at 12% 15%,rgba(86,130,200,.34),transparent 70%),radial-gradient(40% 50% at 92% 85%,rgba(60,100,170,.30),transparent 70%),radial-gradient(30% 40% at 60% 40%,rgba(200,210,225,.10),transparent 70%)"></div>
+<img src="img/a861810163cca2ba7362d3d8662934ed.jpg" alt="" style="position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;opacity:.24;filter:blur(8px) grayscale(1) contrast(1.1);-webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);pointer-events:none">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<div style="flex:0 1 380px;min-width:260px;height:420px;position:relative;border-radius:220px 220px 24px 24px;overflow:hidden;border:1px solid rgba(239,234,224,.18);display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 60% at 50% 40%,rgba(201,166,107,.28),transparent 70%),#0A0A0C"><svg role="img" aria-label="Símbolo da Apeiron Lab" width="220" height="220" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="ag4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="17" stroke="#EFEAE0" stroke-opacity=".5" stroke-width=".5"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-28 20 20)" stroke="url(#ag4)" stroke-width="1"/><circle cx="20" cy="20" r="5" fill="url(#ag4)"/><circle cx="35" cy="12" r="1.3" fill="#EFEAE0"/></svg></div>
+<div style="flex:1 1 440px;min-width:0">
+<span class="eb">Sobre a Apeiron Lab</span>
+<h2 class="h2">Tecnologia para o seu nome <span class="sf">ir mais longe.</span></h2>
+<p style="font-size:18px;font-weight:300;color:#B9B4A8;margin:20px 0 0;max-width:620px">A <strong style="font-weight:700;color:#F4EBD6">Apeiron Lab</strong> é uma empresa de <mark class="gr">tecnologia de posicionamento digital</mark> para criadores e palestrantes e de <mark class="gr">estratégia de tecnologia para eventos</mark>. Apeiron significa <strong style="font-weight:700;color:#F4EBD6">o que não tem limite</strong>, e é essa a ideia: dar à sua presença digital <mark class="gr">o alcance que o seu trabalho já merece</mark>.</p>
+<p style="font-size:18px;font-weight:300;color:#B9B4A8;margin:16px 0 0;max-width:620px">O Cockpit é construído sobre o <strong style="font-weight:700;color:#F4EBD6">Método Apeiron de Posicionamento</strong>: um <mark class="gr">roteiro fixo</mark> que lê o seu perfil hoje, os seus pontos fortes, as lacunas e o seu público, e termina em uma <mark class="gr">proposta de posicionamento com os próximos passos</mark>.</p>
+</div>
+</div>
+</section>
+
+<!-- OFERTA -->
+<section style="position:relative;padding:110px 0;background-color:#0A0A0C;overflow:hidden">
+<div class="mesh mesh2"></div>
+<img src="img/99e04456280e9515bb4ee348284749b1.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;filter:saturate(.6)">
+<div style="position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 0%,rgba(80,200,135,.34),transparent 72%),radial-gradient(45% 55% at 85% 100%,rgba(215,221,227,.2),transparent 70%),linear-gradient(180deg,rgba(24,52,38,.5),rgba(16,34,25,.62))"></div>
+<div class="wrap" style="display:flex;justify-content:center">
+<div class="gd" style="width:100%;max-width:680px;border-radius:32px;padding:46px 40px;background:radial-gradient(70% 60% at 15% 0%,rgba(63,160,108,.42),transparent 70%),radial-gradient(60% 50% at 100% 100%,rgba(205,211,217,.16),transparent 70%),linear-gradient(160deg,rgba(14,52,34,.78),rgba(6,22,14,.9));border:1px solid rgba(205,211,217,.42);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 30px 80px rgba(0,0,0,.45)">
+<span class="eb">Posicionamento Digital</span>
+<h2 style="font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.14;margin:14px 0 0;letter-spacing:-.02em">Cockpit Apeiron: <span class="sf">o seu hub</span> de posicionamento digital.</h2>
+<ul style="list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:13px;color:#D4CFC3;font-weight:300">
+<li style="display:flex;gap:12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Leitura dos seus últimos 50 posts e dos stories ativos</li>
+<li style="display:flex;gap:12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sua presença no Google ao buscarem o seu nome</li>
+<li style="display:flex;gap:12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>O que as IAs dizem sobre você</li>
+<li style="display:flex;gap:12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Plano de voo com prioridades em ordem</li>
+<li style="display:flex;gap:12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Veja online ou baixe em PDF</li>
+</ul>
+<div style="margin-top:32px;padding:26px 24px;border-radius:22px;border:1px solid rgba(205,211,217,.35);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));text-align:center"><p style="margin:0;font-size:17px;font-weight:300;color:#B9B4A8">Pagamento em até</p><p style="margin:10px 0 0;font-weight:600;font-size:clamp(54px,9vw,84px);line-height:1;letter-spacing:-.03em;background-image:linear-gradient(180deg,#FFFFFF,#C9CED3 55%,#E8D3A2);-webkit-background-clip:text;background-clip:text;color:transparent"><span style="font-size:.32em;font-weight:500;letter-spacing:0;margin-right:.35em">12x de</span>R$ 9,10</p><p style="margin:8px 0 0;font-size:14px;color:#A8A398">Acesso à área na hora. Cockpit pronto em minutos, até cerca de 1 hora</p></div>
+<a class="cta" href="https://pay.kiwify.com.br/usQGI8P" style="margin-top:26px;font-weight:600;font-size:17px;color:#0A0A0B;background-image:linear-gradient(135deg,#EBD8AA,#C9A66B);padding:19px 34px;border-radius:999px;text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 34px rgba(201,166,107,.28)">Quero meu cockpit agora</a>
+<p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#D4CFC3;text-align:center"><strong style="font-weight:600;color:#F4F1EA">Importante:</strong> use na compra o mesmo e-mail com que vai entrar na sua área. Ele é a sua chave de acesso, sem senha.</p>
+</div>
+</div>
+</section>
+
+<!-- SELOS -->
+<section style="position:relative;overflow:hidden;padding:100px 0 0;background:#050506;color:#EFEAE0">
+<div class="wrap" style="text-align:center">
+<span class="eb">Compra protegida</span>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:30px;margin-top:30px">
+<div style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3A3422,#15120C);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);padding:8px"><div style="width:100%;height:100%;border-radius:50%;border:1.5px solid #C9A66B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#F4EBD6"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span style="font-size:12px;font-weight:600;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;padding:0 18px">7 dias de garantia</span></div></div>
+<div style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3A3422,#15120C);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);padding:8px"><div style="width:100%;height:100%;border-radius:50%;border:1.5px solid #C9A66B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#F4EBD6"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span style="font-size:12px;font-weight:600;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;padding:0 18px">Acesso imediato à área</span></div></div>
+<div style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3A3422,#15120C);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);padding:8px"><div style="width:100%;height:100%;border-radius:50%;border:1.5px solid #C9A66B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#F4EBD6"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="font-size:12px;font-weight:600;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;padding:0 18px">Pagamento seguro</span></div></div>
+<div style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3A3422,#15120C);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);padding:8px"><div style="width:100%;height:100%;border-radius:50%;border:1.5px solid #C9A66B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#F4EBD6"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E8D3A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3"/></svg><span style="font-size:12px;font-weight:600;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;padding:0 18px">Nunca pedimos sua senha</span></div></div>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section style="position:relative;overflow:hidden;padding:70px 0 100px;background:#050506">
+<div class="mesh"></div>
+<div class="wrap" style="max-width:860px">
+<span class="eb">Dúvidas</span>
+<h2 class="h2" style="margin-bottom:30px">Antes de decidir.</h2>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>Recebo o acesso na hora?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">Você entra na sua área assim que o pagamento é confirmado e preenche seus dados. O seu cockpit fica pronto de alguns minutos até cerca de 1 hora, e você vê o andamento na tela.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>Como funciona a garantia de 7 dias?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">Você tem 7 dias, a contar da compra, para pedir o reembolso. Basta avisar dentro do prazo.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>O que eu preciso informar?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">O @ do seu Instagram (o perfil precisa estar público), a área em que você atua e o nome que você usa como palestrante ou mentor. Nunca pedimos senha.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>O que é o Cockpit Apeiron?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">É o painel com a leitura da sua presença no Instagram, no Google e nas IAs, mais o plano de voo com as prioridades. Você vê online, acompanha o que já fez e pode baixar em PDF.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>Serve se eu ainda palestro de graça?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">É justamente para esse momento. O cockpit mostra onde o seu posicionamento trava a venda e qual produto faz sentido oferecer depois do palco.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>E se eu quase não aparecer no Google ou nas IAs?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">Isso também é resultado. O cockpit mostra onde você está invisível e o que publicar para ser encontrado e bem descrito.</p>
+</div>
+
+<div style="border-bottom:1px solid rgba(239,234,224,.14)">
+<button class="fq" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:400;font-size:18px;color:#EFEAE0">
+<span>O cockpit garante mais clientes, promoções ou palestras pagas?</span>
+<span style="flex:none;font-size:26px;font-weight:200;color:#C9A66B;line-height:1">+</span>
+</button>
+<p hidden style="margin:0 0 24px;color:#B9B4A8;font-weight:300;max-width:720px">Não. Ele mostra onde o seu posicionamento está claro, onde se perde e o que ajustar primeiro. O resultado depende de como você aplica.</p>
+</div>
+
+</div>
+</section>
+
+<footer style="background:#000000;color:#8F8A7E;padding:44px 0;border-top:1px solid rgba(239,234,224,.08)">
+<div class="wrap" style="display:flex;flex-direction:column;gap:14px;font-size:13px">
+<span style="display:inline-flex;align-items:center;gap:12px;color:#EFEAE0"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="ag2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="17" stroke="#EFEAE0" stroke-opacity=".55"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-28 20 20)" stroke="url(#ag2)" stroke-width="1.6"/><circle cx="20" cy="20" r="5" fill="url(#ag2)"/><circle cx="35" cy="12" r="2" fill="#EFEAE0"/></svg><span style="font-weight:500;font-size:13px;letter-spacing:.34em">APEIRON <span style="font-weight:300;color:#C9A66B">LAB</span></span></span>
+<p style="margin:0;max-width:780px">O cockpit é uma análise de posicionamento e não garante crescimento de seguidores, alcance, contratações ou vendas. Este serviço não é afiliado, patrocinado ou endossado pelo Instagram, pela Meta, pelo Google ou por empresas de IA.</p>
+</div>
+</footer>
+</div>
+<script>
+function carScroll(d){var el=document.querySelector('.bx');if(el)el.scrollBy({left:d,behavior:'smooth'})}
+document.querySelectorAll('.fq').forEach(function(b){b.addEventListener('click',function(){var open=b.getAttribute('aria-expanded')==='true';document.querySelectorAll('.fq').forEach(function(x){x.setAttribute('aria-expanded','false');x.lastElementChild.textContent='+';var p=x.nextElementSibling;if(p)p.hidden=true});if(!open){b.setAttribute('aria-expanded','true');b.lastElementChild.textContent='\u00d7';b.nextElementSibling.hidden=false}})});
+(function(){
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)return;
+var st={sy:0,mx:.25,my:-.15},root=document.documentElement,raf=0;
+function f(n){return n.toFixed(2)}
+function set(k,v){root.style.setProperty('--'+k,v)}
+function apply(){raf=0;var sy=st.sy,mx=st.mx,my=st.my,H=window.innerHeight||800;
+set('stageT','rotateX('+f(-my*8)+'deg) rotateY('+f(mx*12)+'deg)');
+set('planetT','translate3d('+f(mx*10)+'px,'+f(my*8-sy*.12)+'px,0)');
+set('moonT','translate3d('+f(mx*40)+'px,'+f(my*30-sy*.24)+'px,150px)');
+set('panelT','translate3d('+f(mx*22)+'px,'+f(my*16-sy*.16)+'px,110px) rotateY(-10deg)');
+set('glowY',f(40-(sy-3600)*.06)+'px');
+set('heroImgT','translate3d('+f(mx*-18)+'px,'+f(Math.min(sy,900)*.28)+'px,0) scale(1.08)');
+set('heroTxtY',f(-Math.min(sy,900)*.07)+'px');
+set('bgA','scale(1.1) translate3d('+f(mx*-26)+'px,'+f(my*-18+Math.max(-90,Math.min(90,(sy-4200)*-.06)))+'px,0)');
+set('bgB','translate3d('+f(mx*44)+'px,'+f(my*30+Math.max(-120,Math.min(120,(sy-4200)*.1)))+'px,0)');
+set('bgC','translate3d('+f(mx*-64)+'px,'+f(my*-42+Math.max(-120,Math.min(120,(sy-4200)*-.12)))+'px,0)');
+set('bandY',f(Math.max(-60,Math.min(60,(sy-700)*-.07)))+'px');
+set('previewT','perspective(1400px) rotateX('+f(Math.max(0,7-Math.max(0,sy-4200)*.006))+'deg)')}
+function q(){if(!raf)raf=requestAnimationFrame(apply)}
+function measure(e){var H=window.innerHeight||800;
+var els=document.querySelectorAll('[data-chap]');els.forEach(function(el,i){var r=el.getBoundingClientRect();var p=Math.max(0,Math.min(1,(H*.88-r.top)/(H*.4)));set('s'+(i+1)+'o',f(.16+.84*p));set('s'+(i+1)+'y',f((1-p)*26)+'px')});
+var sec=document.getElementById('historia');if(sec){var r=sec.getBoundingClientRect();set('lineH',f(Math.max(0,Math.min(100,((H*.6-r.top)/r.height)*100)))+'%')}
+st.sy=Math.max(window.scrollY||0,document.scrollingElement?document.scrollingElement.scrollTop:0);
+var bx=document.querySelector('.bx');if(bx&&!(e&&e.target===bx)){bx.style.scrollSnapType='none';var r2=bx.getBoundingClientRect();var pr=Math.max(0,Math.min(1,(H*.9-r2.top)/(H*.9+r2.height*.5)));bx.scrollLeft=pr*(bx.scrollWidth-bx.clientWidth)}
+q()}
+window.addEventListener('scroll',measure,true);window.addEventListener('resize',measure);
+window.addEventListener('pointermove',function(e){st.mx=(e.clientX/(window.innerWidth||1)-.5)*2;st.my=(e.clientY/(window.innerHeight||1)-.5)*2;q()});
+measure()})();
+</script></body></html>
