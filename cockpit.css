@@ -138,3 +138,53 @@ body.auth-on header.top{background:transparent;border-color:transparent;backdrop
 @media(max-width:900px){.auth{grid-template-columns:1fr;gap:26px;padding:6px 16px 36px}.brandp{text-align:center}.orbitlogo{margin:0 auto 22px;width:120px;height:120px}.orbitlogo .core{inset:30px}.brandp .lead{margin:0 auto}.feats{display:none}.authcard{padding:26px 22px}}
 .post img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
 .postph{aspect-ratio:4/5;display:grid;place-items:center;background:linear-gradient(145deg,rgba(201,166,107,.18),rgba(255,255,255,.03))}
+
+/* ===== Tela de espera (cockpit em preparo) ===== */
+.who{display:none;align-items:center;gap:8px;margin-left:auto;margin-right:12px;padding:7px 14px;border-radius:999px;font-size:12.5px;color:#d9d2c0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.auth-on .who:not(:empty){display:inline-flex}
+.gdot{width:8px;height:8px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 0 rgba(95,211,154,.6);animation:gp 2.2s infinite;flex:none}
+@keyframes gp{70%{box-shadow:0 0 0 8px rgba(95,211,154,0)}100%{box-shadow:0 0 0 0 rgba(95,211,154,0)}}
+.bgw{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+ radial-gradient(60% 50% at 18% 12%,rgba(20,120,110,.55),transparent 62%),
+ radial-gradient(55% 55% at 88% 78%,rgba(200,160,90,.40),transparent 62%),
+ radial-gradient(70% 60% at 50% 110%,rgba(8,40,60,.9),transparent 65%),
+ linear-gradient(180deg,rgba(5,12,16,.55),rgba(5,10,12,.78))}
+.wsc{position:fixed;left:0;right:0;height:140px;z-index:-1;pointer-events:none;top:0;background:linear-gradient(180deg,transparent,rgba(232,211,162,.07),transparent);animation:scan 7s linear infinite}
+@keyframes scan{from{transform:translateY(-160px)}to{transform:translateY(105vh)}}
+.wait{max-width:920px;margin:0 auto;padding:34px 20px 70px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;min-height:calc(100vh - 70px);justify-content:center}
+.wtop h1{font-family:Poppins,sans-serif;font-weight:700;font-size:clamp(30px,5.4vw,54px);line-height:1.08;margin:14px 0 10px;color:#f3efe6}
+.wtop h1 .sf{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;color:#E8D3A2}
+.wtop .lead{max-width:600px;margin:0 auto;color:#bdb7a8;font-size:16px;line-height:1.6}
+.orb2{position:relative;width:110px;height:110px;margin:0 auto 6px}
+.orb2 i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,211,162,.35);animation:rp 3.6s ease-out infinite}
+.orb2 i:nth-child(2){animation-delay:1.2s}.orb2 i:nth-child(3){animation-delay:2.4s}
+@keyframes rp{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.orb2 .core{position:absolute;inset:0;display:grid;place-items:center}
+.wbadge{display:inline-flex;align-items:center;gap:9px;padding:7px 15px;border-radius:999px;font-size:13px;color:#E8D3A2;background:rgba(232,211,162,.1);border:1px solid rgba(232,211,162,.3);margin-top:8px}
+.wbadge b{width:8px;height:8px;border-radius:50%;background:#E8D3A2;animation:gp2 1.4s infinite}
+@keyframes gp2{50%{opacity:.25}}
+.wcard{width:100%;padding:26px 26px 22px;border-radius:26px;text-align:left}
+.thermo{padding:6px 4px 4px}
+.tr{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);overflow:hidden;margin:10px 12.5% 0}
+.tf{position:absolute;left:0;top:0;bottom:0;width:8%;border-radius:99px;background:linear-gradient(90deg,#8a6b2c,#E8D3A2,#C9A96B);box-shadow:0 0 18px rgba(232,211,162,.55);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.tf:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:shim 1.9s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:-20% 0}}
+.tg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),rgba(0,0,0,.25) calc(33.33% - 1px) 33.33%)}
+.thermo ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thermo li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;color:#8d8878}
+.thermo li b{font-size:13px;font-weight:600}.thermo li small{font-size:11.5px;opacity:.8}
+.thermo .nd{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.thermo li.done{color:#d9d2c0}.thermo li.done .nd{background:#E8D3A2;color:#1a1408;border-color:#E8D3A2;font-weight:700}
+.thermo li.cur{color:#f3efe6}.thermo li.cur .nd{border-color:#E8D3A2;background:rgba(232,211,162,.15)}
+.thermo li.cur .nd em{width:10px;height:10px;border-radius:50%;background:#E8D3A2;animation:gp2 1.2s infinite}
+.wstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.wstats div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.wstats small{display:block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#E8D3A2;margin-bottom:5px}
+.wstats b{font-size:14px;font-weight:500;color:#e8e3d6;line-height:1.35}
+.wlook{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:#a8a293;font-size:13px}
+.wlook i{font-style:normal;padding:7px 15px;border-radius:999px;color:#e8e3d6;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);animation:lk 3.2s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes lk{0%,100%{border-color:rgba(255,255,255,.16);box-shadow:none}40%{border-color:rgba(232,211,162,.8);box-shadow:0 0 16px rgba(232,211,162,.35)}}
+.wnote{color:#9a9486;font-size:13.5px;margin:0}
+.wwho{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:#b5af9f;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wwho b{color:#f3efe6;font-weight:500;word-break:break-all}
+@media(max-width:640px){.wstats{grid-template-columns:1fr}.thermo li small{display:none}.thermo li b{font-size:11.5px}.wcard{padding:20px 16px}.who{max-width:42vw;font-size:11.5px;padding:6px 10px}}

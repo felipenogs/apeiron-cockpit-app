@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="cockpit.css">
 </head><body>
 <div class="aurora"><i></i><i></i><i></i></div>
-<header class="top"><span id="lk"></span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
+<header class="top"><span id="lk"></span><span id="who" class="who"></span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
 <main id="app" class="wrap"></main>
 <div class="wm" id="wm"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -32,7 +32,7 @@ async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session) return viewLogin();
   $('#out').style.display = '';
-  $('#wm').textContent = session.user.email;
+  $('#wm').textContent = session.user.email; $('#who').innerHTML = '<span class="gdot"></span>'+esc(session.user.email);
   const { data: cust } = await sb.from('customers').select('*').eq('email', (session.user.email||'').toLowerCase()).maybeSingle();
   if(!cust) return viewNoCustomer(session.user.email);
   ctx.cust = cust;
@@ -105,20 +105,46 @@ function viewIntake(){
 }
 function viewWaiting(){
   const st = ctx.ck?.status;
-  const t0 = new Date(ctx.ck?.created_at || ctx.it?.created_at || Date.now()).getTime();
   const failed = st==='failed';
-  app.innerHTML = shell(`${steps(2)}<span class="badge">${failed?'Precisamos de um ajuste':(st==='processing'?'Analisando agora':'Na fila')}</span><h2 style="margin-top:12px">Seu cockpit está sendo preparado</h2>
-  <p class="sub">Estamos analisando seu Instagram, LinkedIn, Google e as IAs, e montando seu posicionamento. Quando ficar pronto, ele aparece aqui sozinho, sem precisar recarregar.</p>
-  ${failed?'<p class="sub" style="margin-top:14px">Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.</p>':`<div class="eta"><div><b>Previsão</b><span>de alguns minutos até 1 hora</span></div><div><b>Pedido enviado</b><span id="el">agora</span></div></div>
-  <p class="sub" style="margin-top:14px">Pode fechar esta página. Volte com o mesmo e-mail e seu cockpit estará aqui. Pedidos entram na ordem de chegada.</p>`}`);
+  const t0 = new Date(ctx.ck?.created_at || Date.now()).getTime();
+  const email = esc(ctx.cust?.email || '');
+  const first = esc(((ctx.it?.extra?.nome || ctx.cust?.name || '').trim().split(/\s+/)[0]) || '');
+  const idx = st==='processing' ? 2 : 1;
+  const NODES = [['Pedido recebido','Formulário enviado'],['Na fila','Aguardando a vez'],['Analisando','Seus 4 canais'],['Pronto','Cockpit liberado']];
+  const WP = ['img/call.jpg','img/maos-sala.jpg','img/palco.jpg'];
+  document.body.classList.add('auth-on'); app.className='';
+  app.innerHTML = `<div class="bgp">${WP.map(x=>`<img src="${x}" alt="" aria-hidden="true">`).join('')}</div><div class="bgw"></div><div class="wsc"></div>
+  <section class="wait">
+    <div class="wtop"><div class="orb2"><i></i><i></i><i></i><div class="core">${U.logo(54,'w'+Math.random().toString(36).slice(2,5))}</div></div>
+      <span class="wbadge"><b></b>${failed?'Precisamos de um ajuste':(idx===2?'Analisando agora':'Pedido na fila')}</span>
+      <h1>${first?'Tudo certo, '+first+'.':'Tudo certo.'}<br><span class="sf">Estamos montando o seu cockpit.</span></h1>
+      <p class="lead">Cruzamos o seu Instagram, LinkedIn, Google e as IAs para entregar o seu posicionamento e um plano claro de próximos passos.</p></div>
+    ${failed?`<div class="wcard glass"><h3>Houve um problema na análise</h3><p class="sub">Já fomos avisados e vamos resolver. Se passar de 48 horas, fale com a gente pelo WhatsApp.</p></div>`:`
+    <div class="wcard glass">
+      <div class="thermo" id="th" aria-label="Andamento do seu cockpit">
+        <div class="tr"><div class="tf" id="tf"></div><div class="tg"></div></div>
+        <ol>${NODES.map((n,k)=>`<li class="${k<idx?'done':(k===idx?'cur':'')}"><span class="nd">${k<idx?'✓':(k===idx?'<em></em>':'')}</span><b>${n[0]}</b><small>${n[1]}</small></li>`).join('')}</ol>
+      </div>
+      <div class="wstats"><div><small>Previsão</small><b>de alguns minutos até 1 hora</b></div><div><small>Pedido enviado</small><b id="el">agora</b></div><div><small>Aviso</small><b>por e-mail, quando ficar pronto</b></div></div>
+    </div>
+    <div class="wlook"><span>O que estamos analisando</span><i style="--d:0s">Instagram</i><i style="--d:.7s">LinkedIn</i><i style="--d:1.4s">Google</i><i style="--d:2.1s">IAs</i></div>
+    <p class="wnote">Pode fechar esta página. Seu cockpit fica guardado aqui e abre sozinho quando estiver pronto.</p>`}
+    <div class="wwho"><span class="gdot"></span>Conectado como <b>${email}</b></div>
+  </section>`;
   if(failed) return;
-  const el = $('#el');
-  const tick = () => { const m = Math.max(0, Math.round((Date.now()-t0)/60000)); if(el) el.textContent = m<1 ? 'agora há pouco' : 'há '+m+' min'; };
-  tick(); const ti = setInterval(tick, 30000);
+  const el = $('#el'), tf = $('#tf');
+  const tick = () => {
+    const m = Math.max(0, (Date.now()-t0)/60000);
+    if(el) el.textContent = m<1 ? 'agora há pouco' : 'há '+Math.round(m)+' min';
+    if(tf){ const creep = Math.min(.9, m/(idx===1?40:20)); tf.style.width = (idx*33.33 + 33.33*creep + (idx===1?4:3)).toFixed(1)+'%'; }
+  };
+  tick(); const ti = setInterval(tick, 20000);
   const poll = setInterval(async () => {
     if(!document.body.contains(el)){ clearInterval(ti); clearInterval(poll); return; }
     const { data: ck } = await sb.from('cockpits').select('*').eq('customer_id', ctx.cust.id).maybeSingle();
-    if(ck && ck.status==='ready'){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewCockpit(); }
+    if(!ck) return;
+    if(ck.status==='ready'){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewCockpit(); }
+    else if(ck.status !== st){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewWaiting(); }
   }, 15000);
 }
 
