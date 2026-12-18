@@ -66,8 +66,9 @@ const table=(rows)=>A(rows).length?`<table><tr><th>Item</th><th>Hoje</th><th>Com
 (async()=>{
  const {data:{session}}=await sb.auth.getSession();
  if(!session){document.getElementById('st').textContent='Entre na sua área primeiro.';return}
- const {data:cust}=await sb.from('customers').select('id,name,email').maybeSingle();
- const {data:ck}=await sb.from('cockpits').select('data,status,issued_at').maybeSingle();
+ const {data:cust}=await sb.from('customers').select('id,name,email').eq('email',(session.user.email||'').toLowerCase()).maybeSingle();
+ if(!cust){document.getElementById('st').textContent='Não encontramos a sua compra.';return}
+ const {data:ck}=await sb.from('cockpits').select('data,status,issued_at').eq('customer_id',cust.id).maybeSingle();
  if(!ck||ck.status!=='ready'){document.getElementById('st').textContent='Seu cockpit ainda não está pronto.';return}
  const d=ck.data,c=d.canais||{},P=d.pessoa||{};WHO=P.nome||cust.name||'';
  const nm={instagram:'Instagram',linkedin:'LinkedIn',google:'Google',ias:'IAs'};
@@ -91,8 +92,11 @@ const table=(rows)=>A(rows).length?`<table><tr><th>Item</th><th>Hoje</th><th>Com
  out.push(page('Biblioteca','Os 12 arquétipos 3/3','',lib.slice(8).map(archCard).join('')+`<p class="small">Arquétipos são um modelo de marketing e branding (Jung; Mark e Pearson, 2001). Não são teste psicológico nem diagnóstico. As sugestões de roupa são de imagem profissional e devem ser adaptadas a você.</p>`));
  // glossário
  out.push(page('Referência','Glossário','Os termos de marketing usados no seu cockpit, em linguagem simples.',(C.glossario||[]).map(g=>`<p style="margin:7px 0"><b>${E(g.termo)}:</b> ${E(g.def)}</p>`).join('')));
- // metodologia
- out.push(page('Transparência','Como a análise foi feita','',`<p>As notas de 0 a 100 são uma leitura do método Apeiron, com critérios descritos em cada canal do cockpit. Não são medições oficiais do Instagram, LinkedIn, Google ou das IAs.</p><h3>O que foi usado</h3>${bl(['Os dados que você informou no formulário.','Os prints e links que você enviou.','Buscas públicas no Google com o seu identificador de busca.','Consultas às IAs que aparecem marcadas como "consultado" no cockpit.'])}<h3>O que não foi verificado</h3><p>Tudo que aparece como "não verificado" não foi consultado. Instagram e LinkedIn limitam a leitura automática, por isso usamos os seus prints e links públicos. Não acessamos contas privadas nem dados que exijam o seu login.</p><div class="note">Os resultados mudam com o tempo. Refaça a leitura depois de aplicar o plano.</div>`));
+ // metodologia por canal
+ const MT=(C.metodologia||{});const mk=Object.keys(c).filter(k=>MT[k]);
+ const mcard=k=>{const m=MT[k];return `<div class="card" style="margin:12px 0"><h4>${E(m.titulo)}${c[k]&&c[k].nota!=null?` <span class="small">nota ${N(c[k].nota)}/100</span>`:''}</h4><ol style="margin:8px 0 6px;padding-left:20px">${m.passos.map(t=>`<li style="margin:5px 0">${E(t)}</li>`).join('')}</ol><p class="small"><b>Limite:</b> ${E(m.limite)}</p></div>`};
+ if(mk.length){ out.push(page('Metodologia','Como analisamos cada canal','As notas e as sugestões seguem os passos abaixo. Cada canal tem o seu método e o seu limite.',mk.slice(0,2).map(mcard).join(''))); if(mk.length>2) out.push(page('Metodologia','Como analisamos cada canal (cont.)','',mk.slice(2).map(mcard).join(''))); }
+ out.push(page('Transparência','O que foi usado e o que não foi verificado','',`<p>As notas de 0 a 100 são uma leitura do método Apeiron, com critérios descritos em cada canal do cockpit. Não são medições oficiais do Instagram, do Google ou das IAs.</p><h3>O que foi usado</h3>${bl(['Os dados que você informou no briefing.','Leitura do seu perfil público do Instagram.','Buscas públicas no Google com o seu identificador de busca.','Perguntas feitas às IAs, apenas nos assistentes marcados como "consultado" no cockpit.'])}<h3>O que não foi verificado</h3><p>Tudo que aparece como "não verificado" não foi consultado. Não acessamos contas privadas nem dados que exijam o login de outra pessoa.</p><div class="note">Os resultados mudam com o tempo. Refaça a leitura depois de aplicar o plano.</div>`));
  if(A(d.fontes).length) out.push(page('Referências','Fontes','',d.fontes.map(f=>`<div class="card" style="margin:10px 0"><h4>${E(f.titulo)}</h4>${f.resumo?`<p>${E(f.resumo)}</p>`:''}<p class="small">${E(f.url)}</p></div>`).join('')));
  // pitch
  PN++;const pgn=(d.resumo?.prioridade_numero_1?[d.resumo.prioridade_numero_1]:[]);const wam='https://wa.me/'+APX.whatsapp+'?text='+encodeURIComponent('Olá, Felipe! Sou '+(WHO||'comprador do Cockpit Apeiron')+'. Li o meu Cockpit Apeiron e quero saber mais sobre a Mentoria em grupo, com 10 encontros ao vivo.');

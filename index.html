@@ -169,6 +169,42 @@ const IMG = { instagram:'img/plateia-celular.jpg', linkedin:'img/call.jpg', goog
 const NM = { instagram:'Instagram', linkedin:'LinkedIn', google:'Google', ias:'IAs' };
 const COL = { instagram:'#E8D3A2', linkedin:'#8FB4E8', google:'#8FD6AA', ias:'#E8A77C' };
 
+const GEOAX = { recuperavel:['Ser encontrada(o)','Aparecer em buscas do Google e do Bing, que alimentam as respostas das IAs.'], mencoes:['Ganhar menções','Ser citada(o) em fontes que as IAs mais usam: Reddit, YouTube, LinkedIn, listas e resenhas.'], extraivel:['Conteúdo fácil de citar','Respostas diretas, perguntas como título, dados com fonte, autor e data.'], entidade:['Clareza de quem você é','Uma descrição única e igual em todos os canais.'] };
+const copyBtn = (t) => `<button class="btn ghost cpb" data-t="${esc(t)}" style="padding:6px 14px;font-size:12.5px;margin-top:8px">Copiar</button>`;
+function geoHtml(g){
+  if(!g) return '';
+  const aud = A(g.auditoria), al = A(g.alavancas), by = k => al.filter(a => (a.eixo||'')===k);
+  const pr = p => p==='alta'?'<span class="chip r">prioridade alta</span>':(p==='media'?'<span class="chip">prioridade média</span>':(p==='baixa'?'<span class="chip g">prioridade baixa</span>':''));
+  const res = r => r==='citou'?'<span class="chip g">citou você</span>':(r==='nao_citou'?'<span class="chip r">não citou</span>':'<span class="chip">não verificado</span>');
+  return `<h3>Análise GEO: como as IAs falam de você</h3>
+  ${g.leitura?`<p class="mut" style="max-width:720px">${esc(g.leitura)}</p>`:''}
+  ${g.entidade?.sugerida?`<div class="card" style="margin:12px 0"><span class="tag">Sua descrição única, para usar em todos os canais</span><div class="quote" style="margin:10px 0 0">${esc(g.entidade.sugerida)}</div>${g.entidade.atual?`<p class="mut" style="font-size:13px;margin:10px 0 0"><b>Hoje:</b> ${esc(g.entidade.atual)}</p>`:''}${copyBtn(g.entidade.sugerida)}</div>`:''}
+  ${aud.length?`<h4 style="margin:18px 0 8px">Perguntas que testamos</h4>${aud.map(a=>`<div class="card" style="padding:14px 18px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(a.pergunta)}</b><span>${a.assistente?`<span class="mut" style="font-size:12.5px">${esc(a.assistente)} </span>`:''}${res(a.resultado)}</span></div>${a.observacao?`<p class="mut" style="margin:6px 0 0;font-size:13.5px">${esc(a.observacao)}</p>`:''}${A(a.fontes).length?`<p class="mut" style="margin:6px 0 0;font-size:12.5px">Fontes citadas: ${a.fontes.map(esc).join(', ')}</p>`:''}</div>`).join('')}`:''}
+  ${al.length?`<h4 style="margin:18px 0 8px">O que aplicar, em quatro frentes</h4><div class="grid g2">${Object.keys(GEOAX).map(k=>by(k).length?`<div class="card tilt"><span class="tag">${GEOAX[k][0]}</span><p class="mut" style="font-size:12.5px;margin:6px 0 8px">${GEOAX[k][1]}</p>${by(k).map(a=>`<div style="margin:10px 0"><b>${esc(a.titulo)}</b> ${pr(a.prioridade)}<p style="margin:4px 0 0;font-size:14px">${esc(a.texto)}</p></div>`).join('')}</div>`:'').join('')}</div>`:''}
+  ${A(g.proximos_passos).length?`<h4 style="margin:18px 0 8px">Primeiros passos de GEO</h4>${g.proximos_passos.map((t,i)=>`<div class="card" style="padding:12px 18px;margin:8px 0"><b>${i+1}.</b> ${esc(t)}</div>`).join('')}`:''}
+  <p class="mut" style="font-size:12.5px;margin-top:14px">Esta é uma leitura do método com perguntas testadas na data do relatório. As IAs mudam as respostas com o tempo e não medimos participação nem percentual de citação.</p>`;
+}
+function perfilOtimHtml(po){
+  if(!po) return '';
+  const f = (t, v) => v?`<div class="card" style="margin:10px 0"><span class="tag">${t}</span><div class="quote" style="margin:10px 0 0;white-space:pre-line">${esc(v)}</div>${copyBtn(v)}</div>`:'';
+  const lst = (t, a) => A(a).length?`<div class="card" style="margin:10px 0"><span class="tag">${t}</span>${a.map(x=>{x=O(x);return `<div style="margin:8px 0"><b>${esc(x.titulo)}</b>${x.texto?`<p class="mut" style="margin:2px 0 0;font-size:13.5px">${esc(x.texto)}</p>`:''}</div>`}).join('')}</div>`:'';
+  const t3 = po.teste_3s;
+  return `<h3>Perfil otimizado para converter visitas em seguidores</h3><p class="mut" style="max-width:720px">Pronto para colar. Cada campo tem uma função: ser encontrado, ser entendido em 3 segundos e levar a pessoa para uma ação.</p>
+  ${t3?`<div class="grid g3">${[['Quem você ajuda',t3.quem],['O que você faz',t3.o_que],['Por que seguir',t3.por_que]].map(([a,b])=>`<div class="card tilt" style="padding:16px"><span class="tag">${a}</span><p style="margin:8px 0 0;font-size:14px">${esc(b)}</p></div>`).join('')}</div>`:''}
+  ${f('Campo de nome (pesquisável), com palavra-chave',po.campo_nome)}${f('Bio',po.bio)}${f('Link e chamada para ação',[po.link,po.cta].filter(Boolean).join('\n'))}${lst('Posts fixados',po.fixados)}${lst('Destaques',po.destaques)}`;
+}
+function planoAcao(k, x){
+  let acts = A(x.plano_acao).map(t => typeof t==='string' ? {acao:t} : t).filter(t=>t&&t.acao);
+  let fb = false;
+  if(!acts.length){ acts = A(x.lacunas).map(t => ({acao:'Resolver: '+(typeof t==='string'?t:(t.titulo||t.texto||''))})).filter(t=>t.acao.length>10); fb = acts.length>0; }
+  acts = acts.slice(0,5);
+  if(!acts.length) return '';
+  return `<h3>Plano de ação: ${acts.length} ${acts.length===1?'ação':'ações'} para melhorar ${NM[k]}</h3>${fb?'<p class="mut" style="font-size:12.5px;margin:-6px 0 10px">Sugerido a partir das lacunas encontradas.</p>':''}<div class="acts">${acts.map((a,i)=>`<div class="act card tilt"><span class="an">${i+1}</span><div><b>${esc(a.acao)}</b>${a.porque?`<p class="mut" style="margin:4px 0 0;font-size:13.5px">${esc(a.porque)}</p>`:''}</div></div>`).join('')}</div>`;
+}
+function metodoHtml(k){
+  const m = window.APX_CONTENT?.metodologia?.[k]; if(!m) return '';
+  return `<details class="mth"><summary>Como analisamos ${esc(m.titulo)}</summary><ol>${m.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p class="mut" style="font-size:12.5px;margin:6px 0 0"><b>Limite:</b> ${esc(m.limite)}</p></details>`;
+}
 function mentoriaData(d){
   const c = d.canais || {}; const P = d.pessoa || {}; const g = [];
   if(d.resumo?.prioridade_numero_1) g.push(d.resumo.prioridade_numero_1);
@@ -206,7 +242,7 @@ function viewCockpit(){
    <div class="kpi glass tilt"><small>Arquétipo</small><b>${esc(arq.principal||'-')}</b><span class="mut">${arq.apoio||arq.secundario?'com '+esc(arq.apoio||arq.secundario):''}</span></div>
    <div class="kpi glass tilt"><small>Ações no plano</small><b>${A(d.plano_de_voo).length}</b><span class="mut" id="donek">0 concluídas</span></div></div></section>
 
-  ${keys.length?`<section class="sec" id="s-canais"><span class="eyebrow">Diagnóstico</span><div class="ctabs" id="ctabs">${keys.map(k=>`<button class="ctab" data-k="${k}"><b>${nota(c[k].nota)}</b>${NM[k]}</button>`).join('')}</div><div id="chan"></div></section>`:''}
+  ${keys.length?`<section class="sec" id="s-canais"><span class="eyebrow">Diagnóstico</span><div id="chans">${keys.map(k=>`<div class="chsec" id="ch-${k}"></div>`).join('')}</div></section>`:''}
 
   <section class="sec rv" id="s-publico"><div class="banner glass"><img src="img/plateia.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p1')}</span><div class="in"><div><span class="eyebrow">Quem queremos atrair</span><h2>Público e dores</h2></div></div></div>
     <p style="font-size:17px;max-width:760px">${esc(pub.resumo||pub.quem)}</p>
@@ -267,9 +303,8 @@ function viewCockpit(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goChan(b.dataset.go));
 
   // canais
-  async function showChan(k){
-    document.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
-    const x = c[k]; ev('section_view',{k});
+  async function renderChan(k){
+    const T = $('#ch-'+k); const x = c[k];
     const crit = A(x.criterios).map(r=>`<div class="crit2"><div class="top"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tipx">${esc(r.comentario)}</div></div>`).join('');
     let extra='';
     if(k==='instagram'){
@@ -279,20 +314,22 @@ function viewCockpit(){
       const postCard = async (x, ok) => { const u = await sg(x.imagem || x.imagem_path); return `<div class="card tilt post" style="padding:0;overflow:hidden">${u?`<img src="${esc(u)}" alt="${esc(x.titulo||'Post')}" loading="lazy">`:`<div class="postph">${U.logo(42,'ph'+Math.random().toString(36).slice(2,5))}</div>`}<div style="padding:16px 18px"><span class="chip ${ok?'g':'r'}">${ok?'Funciona':'Melhorar'}</span><h4 style="margin:6px 0 4px">${esc(x.titulo||'')}</h4><p class="mut" style="margin:0;font-size:13.5px">${esc(ok?x.por_que_funciona:x.problema)}</p>${!ok&&x.como_melhorar?`<p style="margin:8px 0 0;font-size:13.5px"><b>Como melhorar:</b> ${esc(x.como_melhorar)}</p>`:''}${x.metricas?`<p class="mut" style="margin:8px 0 0;font-size:12.5px">${esc(x.metricas)}</p>`:''}${/^https:\/\/(www\.)?instagram\.com\//i.test(x.url||'')?`<p style="margin:10px 0 0"><a href="${esc(x.url)}" target="_blank" rel="noopener">Ver o post no Instagram</a></p>`:''}</div></div>`; };
       if(A(x.posts_funcionam).length) extra += `<h3>Posts que estão funcionando</h3><div class="grid g3">${(await Promise.all(x.posts_funcionam.map(p=>postCard(p,true)))).join('')}</div>`;
       if(A(x.posts_melhorar).length) extra += `<h3>O que precisa melhorar</h3><div class="grid g3">${(await Promise.all(x.posts_melhorar.map(p=>postCard(p,false)))).join('')}</div>`;
+      extra += perfilOtimHtml(x.perfil_otimizado);
       if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
     }
     if(k==='linkedin'){ if(x.headline_sugerida) extra += `<h3>Headline sugerida</h3><div class="quote">${esc(x.headline_sugerida)}</div>`; if(x.sobre_sugerido) extra += `<h3>Sobre sugerido</h3><div class="quote" style="white-space:pre-line">${esc(x.sobre_sugerido)}</div>`; }
     if(k==='google'){ extra += (A(x.resultados).length?`<h3>Primeira página</h3>${x.resultados.map(r=>`<div class="card" style="padding:14px 18px;margin:8px 0"><span class="badge">${esc(r.posicao)}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="chip ${r.dono==='proprio'?'g':'r'}">${r.dono==='proprio'?'seu':r.dono==='homonimo'?'homônimo':'terceiro'}</span></div>`).join('')}`:''); }
-    if(k==='ias'){ extra += `<div class="grid g3" style="margin-top:14px">${A(x.assistentes).map(a=>`<div class="card tilt" style="padding:18px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${a.status==='consultado'?'consultado':'não verificado'}</span>${a.status==='consultado'?`<p class="mut" style="margin:8px 0 0;font-size:13.5px">${a.citou_a_pessoa?'Citou você. ':'Não citou você. '}${esc(a.resposta_resumida)}</p>`:''}</div>`).join('')}</div>`+(A(x.o_que_publicar).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
-    $('#chan').innerHTML = `<div class="banner glass"><img src="${IMG[k]}" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'cb'+k)}</span><div class="in"><div><h2>${NM[k]}</h2>${x.leitura?`<p style="margin:6px 0 0;color:#DAD4C6;max-width:560px">${esc(x.leitura)}</p>`:''}</div><div style="font-size:54px;font-weight:600;color:var(--gold2);line-height:1">${nota(x.nota)}<span class="mut" style="font-size:16px">/100</span></div></div></div>
+    if(k==='ias'){ extra += geoHtml(x.geo) + `<div class="grid g3" style="margin-top:14px">${A(x.assistentes).map(a=>`<div class="card tilt" style="padding:18px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${a.status==='consultado'?'consultado':'não verificado'}</span>${a.status==='consultado'?`<p class="mut" style="margin:8px 0 0;font-size:13.5px">${a.citou_a_pessoa?'Citou você. ':'Não citou você. '}${esc(a.resposta_resumida)}</p>`:''}</div>`).join('')}</div>`+(A(x.o_que_publicar).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
+    T.innerHTML = `<div class="banner glass"><img src="${IMG[k]}" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'cb'+k)}</span><div class="in"><div><h2>${NM[k]}</h2>${x.leitura?`<p style="margin:6px 0 0;color:#DAD4C6;max-width:560px">${esc(x.leitura)}</p>`:''}</div><div style="font-size:54px;font-weight:600;color:var(--gold2);line-height:1">${nota(x.nota)}<span class="mut" style="font-size:16px">/100</span></div></div></div>
       <div class="grid g2"><div class="card"><h3 style="margin-top:0">Critérios</h3>${crit}<p class="mut" style="font-size:12.5px;margin:10px 0 0">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
-      <div class="card"><h3 style="margin-top:0">Pontos fortes</h3>${A(x.pontos_fortes).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}<h3>Lacunas</h3>${A(x.lacunas).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}`;
+      <div class="card"><h3 style="margin-top:0">Pontos fortes</h3>${A(x.pontos_fortes).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}<h3>Lacunas</h3>${A(x.lacunas).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}${planoAcao(k,x)}${metodoHtml(k)}`;
     document.querySelectorAll('.crit2').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
-    bindInteractive($('#chan'));U.termify($('#chan'));
+    document.querySelectorAll('.cpb').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.t).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1800)}).catch(()=>{})});
+    bindInteractive(T);U.termify(T);
   }
-  function goChan(k){ showChan(k); $('#s-canais').scrollIntoView({behavior:'smooth'}); }
-  document.querySelectorAll('.ctab').forEach(t=>t.onclick=()=>showChan(t.dataset.k));
-  if(keys[0]) showChan(keys[0]);
+  function goChan(k){ ($('#ch-'+k)||$('#s-canais')).scrollIntoView({behavior:'smooth'}); }
+  keys.forEach(k=>renderChan(k));
+  if('IntersectionObserver' in window){ const seen={}; const io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id.slice(3); if(e.isIntersecting&&!seen[k]){seen[k]=1;ev('section_view',{k});}}),{threshold:.25}); keys.forEach(k=>{const el=$('#ch-'+k); if(el) io.observe(el)}); }
 
   // editorias
   if(A(pp.editorias).length){ const show=i=>{const e=pp.editorias[i];$('#segd').innerHTML=`<b>${esc(e.nome)}</b>${e.percentual?` <span class="tag">${esc(e.percentual)} do feed</span>`:''}<p class="mut" style="margin:6px 0 0">${esc(e.descricao)}</p>`;document.querySelectorAll('#seg button').forEach((b,j)=>b.classList.toggle('on',j===i))};document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0); }
@@ -329,7 +366,7 @@ function viewCockpit(){
     root.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*7+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
   }
   bindInteractive(document);
-  U.termify(document.querySelector('.content'),{skip:'h1,h2,h3,.eyebrow,.nav,button,a,.no-term,svg,.tag,.chip,.badge,.legend,.ctabs,#chan,.rail,#arqd,#pl,.logo-wm'});
+  U.termify(document.querySelector('.content'),{skip:'h1,h2,h3,.eyebrow,.nav,button,a,.no-term,svg,.tag,.chip,.badge,.legend,.ctabs,#chans,.rail,#arqd,#pl,.logo-wm'});
   document.querySelectorAll('.xc .more').forEach(m=>{}); 
 
   // revelar e navegação ativa

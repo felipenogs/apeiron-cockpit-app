@@ -225,3 +225,13 @@ body.auth-on .who:not(:empty){display:inline-flex}
 .pcred b{display:block;font-size:19px;margin:3px 0}.pcred span{font-size:13.5px;color:#d8d2c2}
 .pcred ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#EFEAE0}
 @media(max-width:760px){.pben{grid-template-columns:1fr}}
+
+/* canais em sequência */
+.chsec{margin:0 0 54px;scroll-margin-top:84px}
+.chsec+.chsec{padding-top:34px;border-top:1px solid var(--bd)}
+.acts{display:grid;gap:10px}
+.act{display:flex;gap:14px;align-items:flex-start;padding:14px 18px}
+.act .an{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold2,#E8D3A2);color:#1a1408;font-weight:700;font-size:14px}
+.mth{margin-top:22px;border:1px solid var(--bd);border-radius:16px;padding:12px 18px;background:rgba(255,255,255,.03)}
+.mth summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--gold2,#E8D3A2)}
+.mth ol{margin:10px 0 4px;padding-left:20px;font-size:14px;line-height:1.65}

@@ -198,5 +198,46 @@ window.APX_CONTENT={
    "termo": "Plano de voo",
    "def": "a lista de prioridades do Cockpit, em ordem do que ajustar primeiro."
   }
- ]
+ ],
+ "metodologia": {
+  "instagram": {
+   "titulo": "Instagram",
+   "passos": [
+    "Abrimos o perfil público pelo @ que você informou e lemos nome, bio, link, destaques, grade e posts recentes.",
+    "Aplicamos o funil de perfil: ser encontrado, ser entendido em 3 segundos, ganhar o seguir e levar a uma ação. O teste dos 3 segundos pergunta se um visitante entende quem você ajuda, o que faz e por que seguir.",
+    "Conferimos se os campos pesquisáveis (nome do perfil e bio) carregam uma palavra-chave do seu nicho e se o link leva ao objetivo atual.",
+    "Classificamos posts como \"funcionam\" ou \"melhorar\" só com sinais visíveis (curtidas, comentários, formato, clareza) e dizemos qual sinal usamos.",
+    "A nota de 0 a 100 vem de critérios explícitos: clareza da promessa, prova de autoridade, coerência entre canais, facilidade de ser encontrado e chamada para ação."
+   ],
+   "limite": "Se o Instagram limitar a leitura, o item aparece como não verificado. Não acessamos contas privadas."
+  },
+  "google": {
+   "titulo": "Google",
+   "passos": [
+    "Pesquisamos o identificador de busca que você informou e variações (nome + área, nome + cidade, nome + serviço).",
+    "Olhamos a primeira página e classificamos cada resultado como seu (site, perfis, canal), de terceiros (entrevistas, eventos, notícias) ou de homônimos.",
+    "Avaliamos se o que aparece sustenta a imagem e o preço que você quer praticar, e se há imagens e vídeos seus.",
+    "A nota segue os mesmos critérios de clareza, autoridade, coerência, facilidade de ser encontrado e chamada para ação."
+   ],
+   "limite": "O Google varia por pessoa, local e momento. Registramos a busca testada e a data."
+  },
+  "ias": {
+   "titulo": "IAs (GEO)",
+   "passos": [
+    "Usamos a lógica de GEO (Generative Engine Optimization): as IAs montam respostas a partir de buscas e de fontes que citam com frequência, como Reddit, YouTube, LinkedIn, Wikipédia, listas e resenhas. Muitas vezes essas fontes não são o seu site.",
+    "Rodamos uma auditoria de perguntas: perguntas que um cliente faria, em sessões novas, registrando se a IA citou você, como descreveu e quais fontes usou. Só marcamos \"consultado\" o assistente que realmente foi usado.",
+    "Avaliamos quatro frentes: ser encontrável em buscas, ganhar menções em fontes que as IAs usam, ter conteúdo fácil de citar (respostas diretas, perguntas como título, autor e data) e ter uma descrição única e consistente de quem você é.",
+    "Entregamos ações priorizadas por frente e uma descrição única para usar em todos os canais."
+   ],
+   "limite": "Não medimos participação nem percentual de citação. As IAs mudam as respostas com o tempo, então a auditoria deve ser repetida."
+  },
+  "linkedin": {
+   "titulo": "LinkedIn",
+   "passos": [
+    "Avaliamos foto, título, sobre, experiência, destaques e coerência com o Instagram.",
+    "Entregamos título e sobre sugeridos."
+   ],
+   "limite": "O LinkedIn limita a leitura automática. O que não foi lido aparece como não verificado."
+  }
+ }
 };
