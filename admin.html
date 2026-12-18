@@ -89,28 +89,63 @@ function render(){
   document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{e.preventDefault();S.view=a.dataset.v;S.sel=null;render()});
   ({painel,clientes,espera,config})[S.view]();
 }
+/* leitura de conversão */
+const fmtH=h=>h<1?'menos de 1 h':h<48?Math.round(h)+' h':Math.round(h/24)+' dias';
+const firstT=(r,t)=>{const x=r.ev.filter(e=>e.type===t).map(e=>e.created_at).sort()[0];return x||null};
+function stepTimes(r){return[r.purchased_at||r.created_at,r.it?.submitted_at||null,r.ck?.status==='ready'?(r.ck.issued_at||r.created_at):null,firstT(r,'opened'),firstT(r,'scroll_end'),firstT(r,'whatsapp_click')]}
+const JSTEPS=[['Comprou','paga e na área'],['Preencheu os dados','formulário enviado'],['Cockpit entregue','análise pronta'],['Abriu o cockpit','entrou e viu'],['Leu até o fim','chegou ao plano e à mentoria'],['Falou com você','clicou no WhatsApp']];
+const JTIP=[['cliente','Reenvie o link com o e-mail de acesso e use o lembrete de preenchimento. Se muitos travam aqui, o formulário pode estar pesado.'],['operação','Esta etapa é sua: rode a rotina de análise ou procure cockpits com falha. Quanto mais demora, mais o cliente esfria.'],['cliente','Use o aviso de cockpit pronto e o lembrete no WhatsApp com o link.'],['cliente','A pessoa abriu e saiu. Mande o lembrete do plano de voo, que é o que está no final.'],['cliente','É a hora da venda da mentoria. Chame em até 24 h quem leu até o fim.']];
+function journey(R){
+  const T=R.map(stepTimes);const reached=JSTEPS.map((_,i)=>R.map((r,k)=>T[k].slice(i).some(Boolean)));
+  const cnt=reached.map(a=>a.filter(Boolean).length);
+  const tr=JTIP.map((t,i)=>{const stuck=R.filter((r,k)=>reached[i][k]&&!reached[i+1][k]);const ent=cnt[i],pas=cnt[i+1];
+    const base=stuck.map(r=>{const k=R.indexOf(r);const t0=T[k][i]||T[k].find(Boolean);return hrs(t0)});
+    return{i,ent,pas,stuck,rate:ent?pas/ent:1,wait:base.length?base.reduce((x,y)=>x+y,0)/base.length:0,who:t[0],tip:t[1]}});
+  const cand=tr.filter(x=>x.stuck.length&&x.ent);
+  const worst=cand.length?cand.slice().sort((a,b)=>a.rate-b.rate||b.stuck.length-a.stuck.length)[0]:null;
+  return{cnt,tr,worst,T};
+}
+function prio(r){
+  const T=stepTimes(r);if(hrs(r.last_contact_at)<48&&r.last_contact_at)return null;
+  const fn=firstName(r);let o=null;
+  if(T[5])o={s:100,why:'Clicou no WhatsApp do cockpit. Quer falar da mentoria e ainda não houve contato seu.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Vi que você quis falar sobre a mentoria. Como posso te ajudar?`};
+  else if(T[4])o={s:90,why:'Leu o cockpit até o fim. Está no ponto da conversa sobre a mentoria.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Vi que você leu o seu Cockpit até o final. O que mais chamou a sua atenção? Posso te mostrar como resolver os pontos do relatório na mentoria em grupo, com 10 encontros ao vivo.`};
+  else if(r.ck?.status==='failed'||(T[1]&&!T[2]&&hrs(T[1])>2))o={s:80,why:'A entrega está atrasada do seu lado. Resolva a análise e avise o cliente.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
+  else if(T[3])o={s:60,why:'Abriu o cockpit e saiu antes do fim.'};
+  else if(T[2])o={s:50+(hrs(T[2])>24?6:0),why:'Cockpit entregue e ainda não aberto.'};
+  else if(T[0]&&!T[1])o={s:40,why:'Comprou e não preencheu os dados.'};
+  if(!o)return null;if(!o.msg){const a=nextAction(r);if(!a)return null;o.msg=a.msg}
+  o.s+=Math.min(9,hrs(T[0])/24);return o;
+}
 function painel(){
-  const D=S.data,R=D.rows;const cnt=t=>R.filter(r=>r.ev.some(e=>e.type===t)).length;
-  const emit=R.filter(r=>r.ck?.status==='ready').length;const lidos=cnt('scroll_end'),wa=cnt('whatsapp_click');
+  const D=S.data,R=D.rows;const J=journey(R);
   const receita=R.reduce((s,r)=>s+(Number(r.order_value)||0),0);
-  const funnel=ORDER.map(k=>[k,R.filter(r=>ORDER.indexOf(r.stage)>=ORDER.indexOf(k)).length]);
-  const att=R.map(r=>({r,a:nextAction(r)})).filter(x=>x.a&&x.a.urgent);
+  const endwa=J.cnt[0]?Math.round(J.cnt[5]/J.cnt[0]*100):0;
+  const call=R.map(r=>({r,o:prio(r)})).filter(x=>x.o).sort((a,b)=>b.o.s-a.o.s).slice(0,5);
+  const small=R.length<5;
+  let verdict;
+  if(!R.length)verdict=`<h2>Sem compras ainda</h2><p class="mut">Quando entrarem as primeiras, esta leitura mostra em que etapa as pessoas travam e quem chamar primeiro.</p>`;
+  else if(!J.worst)verdict=`<h2>Ninguém travado agora</h2><p class="mut">Todos os ${R.length} compradores avançaram até a última etapa registrada. Acompanhe os próximos.</p>`;
+  else{const w=J.worst,a=JSTEPS[w.i][0],b=JSTEPS[w.i+1][0];verdict=`<span class="eyebrow" style="color:#ff9d8f">Maior vazamento</span><h2>${w.stuck.length} de ${w.ent} ${w.ent===1?'pessoa parou':'pessoas pararam'} entre “${a}” e “${b}”</h2><p class="mut">${Math.round(w.rate*100)}% passam dessa etapa e quem ficou está parado, em média, há ${fmtH(w.wait)}. ${w.who==='operação'?'<b>Depende de você.</b>':'<b>Depende do cliente.</b>'} ${w.tip}</p>`}
   const uf={};R.forEach(r=>{const k=r.ph?(r.ph.uf||(r.ph.label==='Exterior'?'Exterior':'?')):'—';uf[k]=(uf[k]||0)+1});
   const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]).slice(0,8);const mu=Math.max(1,...ufs.map(x=>x[1]));
   const pay={};R.forEach(r=>{const k=r.payment_method||'n';pay[k]=(pay[k]||0)+1});const tot=R.length||1;let acc=0;
   const cone=Object.entries(pay).map(([k,v])=>{const a=acc/tot*360;acc+=v;return `${PAYC[k]||'#3a372f'} ${a}deg ${acc/tot*360}deg`}).join(',')||'#3a372f 0 360deg';
   const rec=D.ev.slice(0,8).map(e=>({e,r:R.find(r=>r.id===e.customer_id)})).filter(x=>x.r);
   const lbl={opened:'abriu o cockpit',scroll_end:'leu até o fim',pdf_download:'abriu o guia em PDF',whatsapp_click:'clicou no WhatsApp',section_view:'viu '+'uma seção'};
-  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Visão geral</span><h1 style="margin:0">Painel</h1></div></div>
-  <div class="kp">${[['Compras',R.length,'',''],['Cockpits emitidos',emit,'','#8FD6AA'],['Leram até o fim',lidos,R.length?Math.round(lidos/R.length*100)+'% dos compradores':'','#6FC77F'],['Chamaram no WhatsApp',wa,lidos?Math.round(wa/Math.max(1,lidos)*100)+'% de quem leu':'','#25D366'],['Receita informada',brl(receita)||'R$ 0','soma dos pedidos cadastrados',''],].map(([t,v,s,c])=>`<div class="glass kc tilt"><small>${t}</small><b style="${c?`color:${c}`:''}">${v}</b><span>${s}</span></div>`).join('')}
+  $('#admc').innerHTML=`<div class="hd"><div><span class="eyebrow">Visão geral</span><h1 style="margin:0">Conversão dos leads</h1></div></div>
+  <div class="glass verdict">${verdict}${small&&R.length?`<p class="mut" style="font-size:12px;margin:10px 0 0">Poucos dados ainda (${R.length} ${R.length===1?'comprador':'compradores'}). Leia como indicação, não como tendência.</p>`:''}</div>
+  <div class="gd2"><div class="glass pn"><h3>Jornada do comprador</h3><div class="jr">${JSTEPS.map(([t,sub],i)=>{const tt=J.tr[i];const pct=J.cnt[0]?J.cnt[i]/J.cnt[0]*100:0;
+    return `<div class="js"><div class="jn"><b>${J.cnt[i]}</b></div><div class="jb"><div class="jt"><span>${t}</span><small>${sub}</small></div><div class="bar"><i style="width:${pct}%;background:${i===5?'#25D366':'linear-gradient(90deg,#8a6b2c,#E8D3A2)'}"></i></div></div></div>
+    ${tt?`<div class="jx ${J.worst&&J.worst.i===i?'bad':''}"><span class="arw">↓</span><span class="pc">${tt.ent?Math.round(tt.rate*100):0}% avançam</span>${tt.stuck.length?`<span class="st">${tt.stuck.length} parado${tt.stuck.length>1?'s':''} há ${fmtH(tt.wait)}</span><span class="who ${tt.who==='operação'?'op':''}">${tt.who==='operação'?'depende de você':'depende do cliente'}</span>`:'<span class="ok">sem ninguém parado</span>'}${tt.stuck.slice(0,4).map(r=>`<button class="chip" data-r="${r.id}">${E(firstName(r))}</button>`).join('')}</div>`:''}`}).join('')}</div>
+    <p class="mut" style="font-size:12px;margin:10px 0 0">Cada degrau conta quem chegou àquela etapa ou além. Clique no nome para abrir a ficha.</p></div>
+   <div class="glass pn"><h3>Chamar primeiro ${call.length?`<span class="bdg gold">${call.length}</span>`:''}</h3>${call.length?call.map(({r,o},k)=>`<div class="at call"><div class="rk">${k+1}</div><div style="flex:1;min-width:0"><b class="tr">${E(r.name||r.email)}</b><span class="mut">${E(o.why)}</span></div><button class="btn wa sm" data-r="${r.id}" data-m="${k}">Chamar</button></div>`).join(''):'<p class="mut">Ninguém para chamar agora. Quem já recebeu contato nas últimas 48 h fica fora desta lista.</p>'}<p class="mut" style="font-size:12px;margin:10px 0 0">Ordem por proximidade da venda: quem pediu contato, quem leu até o fim, entregas atrasadas e depois quem parou antes.</p></div></div>
+  <div class="kp">${[['Compras',R.length,'',''],['Receita informada',brl(receita)||'R$ 0','soma dos pedidos cadastrados',''],['Compra até WhatsApp',endwa+'%',J.cnt[5]+' de '+J.cnt[0]+' pessoas','#25D366']].map(([t,v,s,c])=>`<div class="glass kc tilt"><small>${t}</small><b style="${c?`color:${c}`:''}">${v}</b><span>${s}</span></div>`).join('')}
    <div class="glass kc tilt"><small>Análises no mês</small><div class="vag"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#E8D3A2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${Math.min(100,(D.cap.used/(D.cap.limit||30))*97.4)} 97.4" transform="rotate(-90 18 18)"/></svg><b>${D.cap.used}/${D.cap.limit}</b></div></div></div>
-  <div class="gd2"><div class="glass pn"><h3>Funil de compradores</h3>${funnel.map(([k,v])=>`<button class="fn" data-s="${k}"><span>${STAGES[k][0]}</span><div class="bar"><i style="width:${R.length?v/R.length*100:0}%;background:${STAGES[k][1]}"></i></div><b>${v}</b></button>`).join('')}<p class="mut" style="font-size:12px;margin:8px 0 0">Cada linha conta quem chegou àquela etapa ou além. Clique para filtrar a lista.</p></div>
-   <div class="glass pn"><h3>Precisam de atenção ${att.length?`<span class="bdg">${att.length}</span>`:''}</h3>${att.length?att.slice(0,6).map(({r,a})=>`<div class="at"><div class="av">${init(r.name||r.email)}</div><div style="flex:1;min-width:0"><b class="tr">${E(r.name||r.email)}</b><span class="mut">${E(a.label)} · há ${ago(r.created_at)}</span></div><button class="btn wa sm" data-r="${r.id}">Lembrar</button></div>`).join(''):'<p class="mut">Ninguém parado por enquanto.</p>'}</div></div>
   <div class="gd3"><div class="glass pn"><h3>Onde estão (pelo DDD)</h3>${ufs.length?ufs.map(([k,v])=>`<div class="fn static"><span>${k==='—'?'Sem telefone':k==='Exterior'?'Exterior':UFN[k]?UFN[k]:'DDD ?'}</span><div class="bar"><i style="width:${v/mu*100}%"></i></div><b>${v}</b></div>`).join(''):'<p class="mut">Sem dados.</p>'}<p class="mut" style="font-size:12px;margin:8px 0 0">O DDD indica a região do telefone cadastrado, não necessariamente onde a pessoa mora.</p></div>
    <div class="glass pn"><h3>Forma de pagamento</h3><div class="dn"><div class="donut" style="background:conic-gradient(${cone})"><span>${R.length}</span></div><div>${Object.entries(pay).map(([k,v])=>`<div class="lg"><i style="background:${PAYC[k]||'#3a372f'}"></i>${PAY[k]||'Não informado'} <b>${v}</b></div>`).join('')}</div></div></div>
    <div class="glass pn"><h3>Atividade recente</h3>${rec.length?rec.map(({e,r})=>`<button class="fn static ac" data-r="${r.id}"><span class="tr">${E(r.name||r.email)}</span><em>${lbl[e.type]||e.type}</em><small>${ago(e.created_at)}</small></button>`).join(''):'<p class="mut">Sem atividade ainda.</p>'}</div></div>`;
-  document.querySelectorAll('.fn[data-s]').forEach(b=>b.onclick=()=>{S.filter.stage=b.dataset.s;S.view='clientes';render()});
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=ev=>{const r=R.find(x=>x.id===b.dataset.r);if(b.classList.contains('wa')){const a=nextAction(r);remind(r,a,a.msg)}else{S.view='clientes';render();drawer(r.id)}});
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=ev=>{const r=R.find(x=>x.id===b.dataset.r);if(b.classList.contains('wa')){const o=prio(r);remind(r,{key:'conv'},(o&&o.msg)||(nextAction(r)||{}).msg||'')}else{S.view='clientes';render();drawer(r.id)}});
   tilt();
 }
 function clientes(){

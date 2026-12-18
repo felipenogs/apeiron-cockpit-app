@@ -48,7 +48,7 @@ const shell=(card,{wide=false}={})=>{document.body.classList.add('auth-on');app.
   return `<div class="bgp">${PHOTOS.map(p=>`<img src="${p}" alt="" aria-hidden="true">`).join('')}</div><div class="bgm"></div>
   <div class="auth"><div class="brandp"><div class="orbitlogo"><i></i><i></i><i></i><div class="core">${U.logo(82,'b'+Math.random().toString(36).slice(2,5))}</div></div>
     <h1>Seu posicionamento,<br><span class="sf">em um só lugar.</span></h1>
-    <p class="lead">Um diagnóstico do seu Instagram, LinkedIn, Google e das IAs, com um plano claro do que ajustar primeiro.</p>
+    <p class="lead">Um diagnóstico do seu Instagram, Google e das IAs, com um plano claro do que ajustar primeiro.</p>
     <div class="feats"><div class="feat glass"><span>1</span>Painel interativo com as suas notas por canal</div><div class="feat glass"><span>2</span>Plano de voo com o que fazer primeiro</div><div class="feat glass"><span>3</span>Relatório completo em PDF para guardar</div></div></div>
     <div class="authcard${wide?' wide':''}">${card}</div></div>`};
 const steps=n=>`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
@@ -69,49 +69,55 @@ function viewLogin(){
 function viewNoCustomer(email){
   app.innerHTML = shell(`<h2>Não achamos sua compra</h2><p class="sub">O e-mail ${esc(email)} não consta entre as compras. Entre com o e-mail usado no checkout.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Trocar e-mail</button>`);
 }
+const QS = [
+  {k:'nome', t:'Como você se chama?', h:'Seu nome completo, do jeito que você quer ser apresentada ou apresentado.', ph:'Ex.: Julia Freire', type:'text'},
+  {k:'ig', t:'Qual é o seu @ do Instagram?', h:'É o perfil que vamos analisar. Ele precisa estar público.', ph:'@seuperfil', type:'text'},
+  {k:'area', t:'Qual é a sua área de atuação?', h:'Uma frase curta já basta.', ph:'Ex.: mentor, palestrante, dentista, médico, advogada', type:'text'},
+  {k:'pub', t:'Quem você quer ajudar?', h:'Descreva a pessoa que você quer atrair, do jeito que vier à cabeça.', ph:'Ex.: mulheres de 35 a 45 anos que querem empreender', type:'text'},
+  {k:'oferta', t:'O que você deseja oferecer ou vender?', h:'Pode ser um produto, serviço ou ideia. Se ainda não tem, escreva o que gostaria de ter.', ph:'Ex.: mentoria individual, palestras, consultas, curso online', type:'text'},
+  {k:'g', t:'Como as pessoas te encontram no Google?', h:'Nome + profissão + cidade. Se o seu nome é comum, isso evita confundirmos você com outra pessoa.', ph:'Ex.: Julia Freire, dentista em Porto Alegre', type:'text'}
+];
 function viewIntake(){
-  app.innerHTML = shell(`${steps(1)}<span class="eyebrow">Bem-vinda, bem-vindo</span><h2>Vamos montar o seu cockpit</h2><p class="sub">Responda 7 perguntas rápidas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
-  <form id="f">
-  <label>Seu nome completo</label><input id="nome" required>
-  <label>@ do seu Instagram</label><input id="ig" required placeholder="@seuperfil">
-  <label>Link do seu LinkedIn</label><input id="li" type="url" placeholder="https://linkedin.com/in/seunome">
-  <small class="hint">Se não tiver LinkedIn, deixe em branco.</small>
-  <label>Sua área de atuação</label><input id="area" required placeholder="Ex.: mentor, palestrante, dentista, médico, advogada">
-  <label>Quem você quer ajudar?</label><input id="pub" required placeholder="Ex.: mulheres de 35 a 45 anos que querem empreender">
-  <small class="hint">Descreva a pessoa que você quer atrair, do jeito que vier à cabeça.</small>
-  <label>O que você deseja oferecer ou vender?</label><input id="oferta" required placeholder="Ex.: mentoria individual, palestras, consultas, curso online">
-  <small class="hint">Pode ser um produto, serviço ou ideia. Se ainda não tem, escreva o que gostaria de ter.</small>
-  <label>Como as pessoas te encontram no Google?</label>
-  <input id="g" required placeholder="Ex.: Julia Freire, dentista em Porto Alegre">
-  <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplo: "Paulo Souza, mentor de finanças em São Paulo".</small>
-  <label>Prints do seu perfil do Instagram</label>
-  <input id="files" type="file" accept="image/*" multiple required>
-  <small class="hint">Obrigatório. Envie de 1 a 6 imagens: a tela inicial do perfil (bio e destaques), a grade de posts e, se puder, 2 ou 3 posts com número de curtidas e comentários visível. É com elas que mostramos o que está funcionando e o que melhorar.</small>
-  <label>Print do seu perfil do LinkedIn <span id="liopt">(obrigatório se você informou o link)</span></label>
-  <input id="lifiles" type="file" accept="image/*" multiple>
-  <small class="hint">Tela do topo do perfil (foto, título e sobre). O LinkedIn bloqueia a leitura automática, então o print é o que garante a análise.</small>
-  <button class="btn">Enviar e gerar meu cockpit</button><div id="m"></div></form>`,{wide:true});
-  $('#f').onsubmit = async e => {
-    e.preventDefault(); const b = e.target.querySelector('button.btn'); b.disabled = true;
-    try{
-      const ig = [...$('#files').files], lk = [...$('#lifiles').files];
-      const bad = [...ig, ...lk].find(f => !/^image\//.test(f.type) || f.size > 8*1024*1024);
-      if(!ig.length){ throw new Error('Envie pelo menos 1 print do Instagram.'); }
-      if($('#li').value.trim() && !lk.length){ throw new Error('Envie 1 print do LinkedIn, ou deixe o link do LinkedIn em branco.'); }
-      if(bad){ throw new Error('Cada print deve ser uma imagem de até 8 MB.'); }
-      const up = async (list, tag) => { const out = [];
-        for(const f of list.slice(0,6)){
-          const p = `${ctx.cust.id}/${tag}-${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
-          const { error } = await sb.storage.from('intake').upload(p, f);
-          if(error) throw new Error('Falha ao enviar um print. Tente de novo.'); out.push(p);
-        } return out; };
-      const pIg = await up(ig, 'ig'), pLi = await up(lk, 'li');
-      const paths = [...pIg, ...pLi];
-      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), publico_alvo:$('#pub').value.trim(), oferta:$('#oferta').value.trim(), prints:paths, prints_instagram:pIg, prints_linkedin:pLi }});
-      if(error) throw error;
-      boot();
-    }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">${esc(err && err.message && !/^(\{|\[)/.test(err.message) && err.message.length<120 ? err.message : 'Não foi possível enviar agora. Tente de novo em instantes.')}</div>`; }
+  document.body.classList.add('auth-on'); app.className='';
+  const KEY='apx_intake_'+(ctx.cust?.id||''); let A_ = {}; try{ A_ = JSON.parse(localStorage.getItem(KEY)||'{}') }catch(e){}
+  let n = Math.min(QS.length-1, Object.keys(A_).length ? Math.max(0, QS.findIndex(q=>!A_[q.k])) : 0); if(n<0) n = QS.length-1;
+  const PH=['img/microfone.jpg','img/plateia.jpg','img/palco-azul.jpg'];
+  app.innerHTML = `<div class="bgp">${PH.map(x=>`<img src="${x}" alt="" aria-hidden="true">`).join('')}</div><div class="bgi"></div>
+  <section class="intk">
+    <aside class="irail"><div class="orb2 sm"><i></i><i></i><i></i><div class="core">${U.logo(40,'i'+Math.random().toString(36).slice(2,5))}</div></div>
+      <span class="eyebrow">Seu briefing</span><h1>Conte sobre você<br><span class="sf">em 6 respostas.</span></h1>
+      <p class="lead">Com elas, montamos a análise do seu Instagram, do Google e das IAs, e o seu posicionamento.</p>
+      <ol class="isteps" id="ist">${QS.map((q,k)=>`<li data-k="${k}"><span>${k+1}</span>${q.t.replace('?','')}</li>`).join('')}</ol></aside>
+    <div class="icard glass"><div class="ipb"><i id="ipb"></i></div><div class="inum" id="inum"></div><div id="iq"></div>
+      <div class="inav"><button class="btn ghost" id="ib" type="button">Voltar</button><button class="btn" id="in" type="button">Continuar</button></div><div id="m"></div></div>
+  </section>`;
+  const q$ = () => QS[n];
+  const paint = () => {
+    const q = q$();
+    $('#inum').textContent = `Pergunta ${n+1} de ${QS.length}`;
+    $('#iq').innerHTML = `<h2>${q.t}</h2><p class="sub">${q.h}</p><input id="iv" autocomplete="off" placeholder="${q.ph}" value="${esc(A_[q.k]||'')}">`;
+    $('#ipb').style.width = ((n+1)/QS.length*100)+'%';
+    $('#ib').style.visibility = n===0 ? 'hidden' : 'visible';
+    $('#in').textContent = n===QS.length-1 ? 'Enviar e gerar meu cockpit' : 'Continuar';
+    document.querySelectorAll('#ist li').forEach((li,k)=>{ li.className = k<n ? 'done' : (k===n ? 'cur' : ''); li.firstChild.textContent = k<n ? '✓' : k+1; });
+    $('#m').innerHTML = ''; const iv = $('#iv'); iv.focus(); iv.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); next(); } };
   };
+  const save = () => { A_[q$().k] = $('#iv').value.trim(); localStorage.setItem(KEY, JSON.stringify(A_)); };
+  const next = async () => {
+    const v = $('#iv').value.trim();
+    if(!v){ $('#m').innerHTML = '<div class="msg err">Preencha para continuar.</div>'; return; }
+    save();
+    if(n < QS.length-1){ n++; paint(); return; }
+    const b = $('#in'); b.disabled = true; b.textContent = 'Enviando...';
+    try{
+      const handle = '@' + String(A_.ig).replace(/^.*instagram\.com\//i,'').replace(/[\/?#].*$/,'').replace(/^@/,'').trim();
+      const { error } = await sb.rpc('submit_intake', { p_instagram:handle, p_linkedin:'', p_area:A_.area, p_google:A_.g, p_extra:{ nome:A_.nome, publico_alvo:A_.pub, oferta:A_.oferta }});
+      if(error) throw error;
+      localStorage.removeItem(KEY); boot();
+    }catch(err){ b.disabled=false; b.textContent='Enviar e gerar meu cockpit'; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
+  };
+  $('#in').onclick = next; $('#ib').onclick = () => { save(); if(n>0){ n--; paint(); } };
+  paint();
 }
 function viewWaiting(){
   const st = ctx.ck?.status;
@@ -120,7 +126,7 @@ function viewWaiting(){
   const email = esc(ctx.cust?.email || '');
   const first = esc(((ctx.it?.extra?.nome || ctx.cust?.name || '').trim().split(/\s+/)[0]) || '');
   const idx = st==='processing' ? 2 : 1;
-  const NODES = [['Pedido recebido','Formulário enviado'],['Na fila','Aguardando a vez'],['Analisando','Seus 4 canais'],['Pronto','Cockpit liberado']];
+  const NODES = [['Pedido recebido','Formulário enviado'],['Na fila','Aguardando a vez'],['Analisando','Seus canais'],['Pronto','Cockpit liberado']];
   const WP = ['img/call.jpg','img/maos-sala.jpg','img/palco.jpg'];
   document.body.classList.add('auth-on'); app.className='';
   app.innerHTML = `<div class="bgp">${WP.map(x=>`<img src="${x}" alt="" aria-hidden="true">`).join('')}</div><div class="bgw"></div><div class="wsc"></div>
@@ -128,16 +134,16 @@ function viewWaiting(){
     <div class="wtop"><div class="orb2"><i></i><i></i><i></i><div class="core">${U.logo(54,'w'+Math.random().toString(36).slice(2,5))}</div></div>
       <span class="wbadge"><b></b>${failed?'Precisamos de um ajuste':(idx===2?'Analisando agora':'Pedido na fila')}</span>
       <h1>${first?'Tudo certo, '+first+'.':'Tudo certo.'}<br><span class="sf">Estamos montando o seu cockpit.</span></h1>
-      <p class="lead">Cruzamos o seu Instagram, LinkedIn, Google e as IAs para entregar o seu posicionamento e um plano claro de próximos passos.</p></div>
+      <p class="lead">Cruzamos o seu Instagram, Google e as IAs para entregar o seu posicionamento e um plano claro de próximos passos.</p></div>
     ${failed?`<div class="wcard glass"><h3>Houve um problema na análise</h3><p class="sub">Já fomos avisados e vamos resolver. Se passar de 48 horas, fale com a gente pelo WhatsApp.</p></div>`:`
     <div class="wcard glass">
       <div class="thermo" id="th" aria-label="Andamento do seu cockpit">
-        <div class="tr"><div class="tf" id="tf"></div><div class="tg"></div></div>
+        <div class="trk"><div class="tf" id="tf"></div><div class="tg"></div></div>
         <ol>${NODES.map((n,k)=>`<li class="${k<idx?'done':(k===idx?'cur':'')}"><span class="nd">${k<idx?'✓':(k===idx?'<em></em>':'')}</span><b>${n[0]}</b><small>${n[1]}</small></li>`).join('')}</ol>
       </div>
       <div class="wstats"><div><small>Previsão</small><b>de alguns minutos até 1 hora</b></div><div><small>Pedido enviado</small><b id="el">agora</b></div><div><small>Aviso</small><b>por e-mail, quando ficar pronto</b></div></div>
     </div>
-    <div class="wlook"><span>O que estamos analisando</span><i style="--d:0s">Instagram</i><i style="--d:.7s">LinkedIn</i><i style="--d:1.4s">Google</i><i style="--d:2.1s">IAs</i></div>
+    <div class="wlook"><span>O que estamos analisando</span><i style="--d:0s">Instagram</i><i style="--d:.7s">Google</i><i style="--d:1.4s">IAs</i></div>
     <p class="wnote">Pode fechar esta página. Seu cockpit fica guardado aqui e abre sozinho quando estiver pronto.</p>`}
     <div class="wwho"><span class="gdot"></span>Conectado como <b>${email}</b></div>
   </section>`;
@@ -163,8 +169,17 @@ const IMG = { instagram:'img/plateia-celular.jpg', linkedin:'img/call.jpg', goog
 const NM = { instagram:'Instagram', linkedin:'LinkedIn', google:'Google', ias:'IAs' };
 const COL = { instagram:'#E8D3A2', linkedin:'#8FB4E8', google:'#8FD6AA', ias:'#E8A77C' };
 
+function mentoriaData(d){
+  const c = d.canais || {}; const P = d.pessoa || {}; const g = [];
+  if(d.resumo?.prioridade_numero_1) g.push(d.resumo.prioridade_numero_1);
+  Object.keys(c).forEach(k => (Array.isArray(c[k].lacunas)?c[k].lacunas:[]).slice(0,1).forEach(l => g.push(typeof l==='string'?l:(l.titulo||l.texto||''))));
+  const uniq = [...new Set(g.filter(Boolean))].slice(0,4);
+  const nome = (P.nome||'').trim(), area = (P.area||'').trim();
+  const msg = `Olá, Felipe! Sou ${nome||'comprador do Cockpit Apeiron'}${area?', '+area:''}. Li o meu Cockpit Apeiron e quero saber mais sobre a Mentoria em grupo, com 10 encontros ao vivo.`;
+  return { PG: uniq, WAURL: 'https://wa.me/'+APX.whatsapp+'?text='+encodeURIComponent(msg) };
+}
 function viewCockpit(){
-  const d = ctx.ck.data || {}; const c = d.canais || {}; const P = d.pessoa || {};
+  const d = ctx.ck.data || {}; const c = d.canais || {}; const P = d.pessoa || {}; const { PG, WAURL } = mentoriaData(d);
   const keys = Object.keys(NM).filter(k => c[k]);
   const nome = P.nome || ctx.cust.name || 'Seu cockpit';
   const arq = d.arquetipo || {}; const pp = d.proposta_posicionamento || {}; const pub = d.publico || {};
@@ -230,9 +245,13 @@ function viewCockpit(){
     ${d.plano?`<div class="grid g3" style="margin-top:16px">${['hoje','semana','mes'].filter(k=>d.plano[k]).map(k=>{const p=d.plano[k];return `<div class="card tilt"><span class="tag">${k==='mes'?'Este mês':k==='semana'?'Esta semana':'Hoje'}</span><h4 style="margin:8px 0">${esc(p.titulo||p.resumo||'')}</h4>${A(p.itens).map(i=>`<div style="margin:6px 0;font-size:14px"><b>${esc(i.negrito)}</b> ${esc(i.texto)}</div>`).join('')}${A(p.semanas).map((w,i)=>`<div style="margin:6px 0;font-size:14px"><b>Semana ${i+1}:</b> ${esc(w.titulo)}</div>`).join('')}</div>`}).join('')}</div>`:''}</section>
 
   <section class="sec rv" id="s-mentoria"><div class="pitch glass"><img class="bg" src="img/palco-azul.jpg" alt="" aria-hidden="true"><img class="me" src="img/felipe.jpg" alt="Felipe Nogs">
-    <div><span class="eyebrow">Próximo passo</span><h2 style="font-size:clamp(26px,4vw,38px)">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2>
-    <p style="font-size:16.5px;color:#E3DECF">${esc(d.pitch?.texto)}</p><p class="mut">Se você prefere ter alguém executando ao seu lado, também temos serviço de social media com acompanhamento de mentoria.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(d.pitch?.whatsapp_url || 'https://wa.me/'+APX.whatsapp)}">Falar com Felipe no WhatsApp</a><button class="btn ghost" id="pdf">Abrir o relatório completo (PDF)</button></div></div></div>
+    <div><span class="eyebrow">Próximo passo</span><h2 style="font-size:clamp(26px,4vw,40px);line-height:1.12">Resolva os gaps deste relatório <span class="sf">com quem faz isso todos os dias.</span></h2>
+    <p style="font-size:16.5px;color:#E3DECF">A <b>Mentoria em grupo com Felipe Nogs</b> tem <b>10 encontros ao vivo</b> para transformar o seu plano de voo em prática, com alguém ao lado para corrigir a rota.</p>
+    ${PG.length?`<div class="pgaps"><small>O que levamos para a mentoria, a partir do seu relatório</small>${PG.map(g=>`<div><i></i>${esc(g)}</div>`).join('')}</div>`:''}
+    <div class="pben">${[['10 encontros ao vivo','Acompanhamento em tempo real, não um curso gravado para assistir sozinho.'],['Em grupo','Você vê os casos dos outros e aprende com os erros e acertos de quem está no mesmo caminho.'],['Focada nos seus gaps','O que apareceu no seu relatório vira tarefa, com revisão e próximo passo.']].map(([t,x])=>`<div><b>${t}</b><span>${x}</span></div>`).join('')}</div>
+    <div class="pcred"><small>Quem conduz</small><b>Felipe Nogs</b><span>Especialista em posicionamento de vendas e estratégia digital</span><ul><li>Já acompanhou creators</li><li>Atua com os maiores palestrantes de todo o Brasil</li><li>Palestrante e gestor de marketing criativo</li></ul></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(WAURL)}">Quero saber da mentoria no WhatsApp</a><button class="btn ghost" id="pdf">Abrir o guia complementar (PDF)</button></div>
+    <p class="mut" style="font-size:12.5px;margin:12px 0 0">Prefere ter alguém executando ao seu lado? Também temos serviço de social media com acompanhamento de mentoria.</p></div></div>
     <div style="text-align:center;margin-top:34px;opacity:.7">${U.lockup(26)}</div></section>
   <div id="end" style="height:1px"></div></div></div>`;
 
@@ -257,7 +276,7 @@ function viewCockpit(){
       if(A(ph.metricas).length) extra += `<h3>O perfil hoje</h3><div class="grid g4">${ph.metricas.map(m=>`<div class="card" style="padding:16px"><div style="font-size:28px;font-weight:600;color:var(--gold2)">${esc(m.valor)}</div><div class="mut" style="font-size:13px">${esc(m.rotulo)}</div></div>`).join('')}</div>`;
       if(A(ph.grade).length) extra += `<h3>O que aparece na grade</h3><div class="grid g3">${ph.grade.map(g=>`<div class="card tilt" style="padding:16px"><b>${esc(g.titulo)}</b><p class="mut" style="margin:4px 0 0;font-size:13px">${esc(g.texto)}</p></div>`).join('')}</div>`;
       const sg = async (p) => { if(!p) return ''; if(/^https?:/.test(p)) return p; const { data } = await sb.storage.from('intake').createSignedUrl(p, 3600); return data?.signedUrl || ''; };
-      const postCard = async (x, ok) => { const u = await sg(x.imagem || x.imagem_path); return `<div class="card tilt post" style="padding:0;overflow:hidden">${u?`<img src="${esc(u)}" alt="${esc(x.titulo||'Post')}" loading="lazy">`:`<div class="postph">${U.logo(42,'ph'+Math.random().toString(36).slice(2,5))}</div>`}<div style="padding:16px 18px"><span class="chip ${ok?'g':'r'}">${ok?'Funciona':'Melhorar'}</span><h4 style="margin:6px 0 4px">${esc(x.titulo||'')}</h4><p class="mut" style="margin:0;font-size:13.5px">${esc(ok?x.por_que_funciona:x.problema)}</p>${!ok&&x.como_melhorar?`<p style="margin:8px 0 0;font-size:13.5px"><b>Como melhorar:</b> ${esc(x.como_melhorar)}</p>`:''}${x.metricas?`<p class="mut" style="margin:8px 0 0;font-size:12.5px">${esc(x.metricas)}</p>`:''}</div></div>`; };
+      const postCard = async (x, ok) => { const u = await sg(x.imagem || x.imagem_path); return `<div class="card tilt post" style="padding:0;overflow:hidden">${u?`<img src="${esc(u)}" alt="${esc(x.titulo||'Post')}" loading="lazy">`:`<div class="postph">${U.logo(42,'ph'+Math.random().toString(36).slice(2,5))}</div>`}<div style="padding:16px 18px"><span class="chip ${ok?'g':'r'}">${ok?'Funciona':'Melhorar'}</span><h4 style="margin:6px 0 4px">${esc(x.titulo||'')}</h4><p class="mut" style="margin:0;font-size:13.5px">${esc(ok?x.por_que_funciona:x.problema)}</p>${!ok&&x.como_melhorar?`<p style="margin:8px 0 0;font-size:13.5px"><b>Como melhorar:</b> ${esc(x.como_melhorar)}</p>`:''}${x.metricas?`<p class="mut" style="margin:8px 0 0;font-size:12.5px">${esc(x.metricas)}</p>`:''}${/^https:\/\/(www\.)?instagram\.com\//i.test(x.url||'')?`<p style="margin:10px 0 0"><a href="${esc(x.url)}" target="_blank" rel="noopener">Ver o post no Instagram</a></p>`:''}</div></div>`; };
       if(A(x.posts_funcionam).length) extra += `<h3>Posts que estão funcionando</h3><div class="grid g3">${(await Promise.all(x.posts_funcionam.map(p=>postCard(p,true)))).join('')}</div>`;
       if(A(x.posts_melhorar).length) extra += `<h3>O que precisa melhorar</h3><div class="grid g3">${(await Promise.all(x.posts_melhorar.map(p=>postCard(p,false)))).join('')}</div>`;
       if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
