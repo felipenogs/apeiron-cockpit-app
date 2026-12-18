@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Cockpit Apeiron</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><span class="brand">Apeiron Lab · Admin</span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
+<main id="app" class="wrap"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb = supabase.createClient(APX.url, APX.key);
+const $=s=>document.querySelector(s); const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES={paid:'Comprou',intake_done:'Preencheu',processing:'Em análise',ready:'Cockpit emitido',opened:'Abriu',read_all:'Leu até o fim',pdf_downloaded:'Baixou o PDF',contacted:'Clicou no WhatsApp'};
+const fmt=d=>d?new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return login();
+  const {data:ok}=await sb.from('admins').select('email').maybeSingle();
+  if(!ok){app.innerHTML='<div class="center"><h1>Sem acesso</h1><p class="mut">Esta conta não é de administrador.</p></div>';$('#out').style.display='';return;}
+  $('#out').style.display=''; dash();
+}
+function login(){
+  app.innerHTML=`<div class="center"><h1>Admin</h1><form id="f" class="card"><label>E-mail</label><input id="e" type="email" required autocomplete="username"><label>Senha</label><input id="p" type="password" required autocomplete="current-password"><button class="btn" style="width:100%;margin-top:18px">Entrar</button><div id="m"></div></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});
+    if(error) $('#m').innerHTML='<div class="msg err">E-mail ou senha incorretos.</div>'; else boot();};
+}
+let filter='all';
+async function dash(){
+  const [{data:cs},{data:cks},{data:evs},{data:wl},cap]=await Promise.all([
+    sb.from('customers').select('*').order('created_at',{ascending:false}),
+    sb.from('cockpits').select('id,customer_id,status,headline_score,issued_at,pdf_path,month_key,data'),
+    sb.from('events').select('customer_id,type,created_at').order('created_at'),
+    sb.from('waitlist').select('*').order('created_at',{ascending:false}),
+    sb.rpc('capacity')]);
+  const ck=Object.fromEntries((cks||[]).map(x=>[x.customer_id,x]));
+  const ec={}; (evs||[]).forEach(e=>{(ec[e.customer_id] ??= {})[e.type]=(ec[e.customer_id][e.type]||0)+1;});
+  const counts=Object.fromEntries(Object.keys(STAGES).map(k=>[k,(cs||[]).filter(c=>c.stage===k).length]));
+  const rows=(cs||[]).filter(c=>filter==='all'||c.stage===filter);
+  app.innerHTML=`<h1>Compradores</h1>
+  <div class="grid g4"><div class="card"><div class="mut">Total</div><b style="font-size:34px;color:var(--gold2)">${(cs||[]).length}</b></div>
+  <div class="card"><div class="mut">Análises no mês</div><b style="font-size:34px;color:var(--gold2)">${cap.data?.used??0}/${cap.data?.limit??30}</b><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,(cap.data?.used||0)/(cap.data?.limit||30)*100)}%"></i></div></div>
+  <div class="card"><div class="mut">Leram até o fim</div><b style="font-size:34px;color:var(--gold2)">${(cs||[]).filter(c=>ec[c.id]?.scroll_end).length}</b></div>
+  <div class="card"><div class="mut">Lista de espera</div><b style="font-size:34px;color:var(--gold2)">${(wl||[]).length}</b></div></div>
+  <div class="tabs" style="margin-top:18px"><button class="tab ${filter==='all'?'on':''}" data-f="all">Todos<b>${(cs||[]).length}</b></button>${Object.entries(STAGES).map(([k,v])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${v}<b>${counts[k]}</b></button>`).join('')}</div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Comprador</th><th>Etapa</th><th>Cockpit</th><th>Nota</th><th>Abriu</th><th>Leu tudo</th><th>PDF</th><th>WhatsApp</th><th>Compra</th></tr></thead><tbody>
+  ${rows.map(c=>{const k=ck[c.id],e=ec[c.id]||{};return `<tr class="row" data-id="${c.id}"><td><b>${esc(c.name||'(sem nome)')}</b><br><span class="mut">${esc(c.email)}</span></td><td><span class="badge">${STAGES[c.stage]}</span></td><td>${k?esc(k.status):'-'}${k?.issued_at?`<br><span class="mut">${fmt(k.issued_at)}</span>`:''}</td><td>${k?.data?.resumo?.nota_geral??'-'}</td><td>${e.opened?'Sim':'-'}</td><td>${e.scroll_end?'Sim':'-'}</td><td>${e.pdf_download?'Baixou':'-'}</td><td>${e.whatsapp_click?'Clicou':'-'}</td><td class="mut">${fmt(c.purchased_at)}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Nenhum registro.</td></tr>'}
+  </tbody></table></div>
+  <div class="grid g2 sec"><form id="add" class="card"><h2>Liberar acesso manual</h2><p class="mut">Use até a Kiwify estar conectada.</p><label>E-mail da compra</label><input id="ne" type="email" required><label>Nome</label><input id="nn"><button class="btn" style="margin-top:16px">Adicionar comprador</button><div id="am"></div></form>
+  <form id="lim" class="card"><h2>Limite mensal</h2><p class="mut">Ao atingir o limite, a página de vendas mostra lista de espera.</p><label>Análises por mês</label><input id="lv" type="number" min="0" value="${cap.data?.limit??30}"><button class="btn" style="margin-top:16px">Salvar</button></form></div>
+  ${(wl||[]).length?`<section class="sec"><h2>Lista de espera</h2><div class="card">${wl.map(w=>`<div class="crit">${esc(w.email)} <span class="mut">${esc(w.name||'')} · ${fmt(w.created_at)}</span></div>`).join('')}</div></section>`:''}`;
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;dash()});
+  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>detail(r.dataset.id));
+  $('#add').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('customers').insert({email:$('#ne').value.trim().toLowerCase(),name:$('#nn').value.trim()||null});
+    $('#am').innerHTML=error?'<div class="msg err">Não foi possível adicionar (e-mail já existe?).</div>':'<div class="msg ok">Adicionado.</div>'; if(!error) setTimeout(dash,600);};
+  $('#lim').onsubmit=async e=>{e.preventDefault();await sb.from('settings').update({value:+$('#lv').value}).eq('key','monthly_limit');dash();};
+}
+async function detail(id){
+  const [{data:c},{data:it},{data:k},{data:ev}]=await Promise.all([
+    sb.from('customers').select('*').eq('id',id).single(),sb.from('intakes').select('*').eq('customer_id',id).maybeSingle(),
+    sb.from('cockpits').select('*').eq('customer_id',id).maybeSingle(),sb.from('events').select('*').eq('customer_id',id).order('created_at',{ascending:false})]);
+  let pdf='';
+  if(k?.pdf_path){const {data}=await sb.storage.from('pdfs').createSignedUrl(k.pdf_path,300);pdf=data?.signedUrl?`<a class="btn ghost" href="${data.signedUrl}" target="_blank" rel="noopener">Abrir PDF</a>`:'';}
+  app.innerHTML=`<button class="btn ghost" id="back" style="padding:8px 16px">Voltar</button><h1>${esc(c.name||c.email)}</h1><p class="mut">${esc(c.email)} · <span class="badge">${STAGES[c.stage]}</span></p>
+  <div class="grid g2"><div class="card"><h2>Dados enviados</h2>${it?`<p>Instagram: ${esc(it.instagram)}<br>LinkedIn: ${esc(it.linkedin||'-')}<br>Área: ${esc(it.area)}<br>Google: ${esc(it.google_identifier)}</p>`:'<p class="mut">Ainda não preencheu.</p>'}</div>
+  <div class="card"><h2>Cockpit</h2><p>Status: ${esc(k?.status||'-')} ${k?.issued_at?'· emitido '+fmt(k.issued_at):''}</p><p><b>${esc(k?.data?.resumo?.frase_central||'')}</b></p>${k?.data?.resumo?`<p class="mut">Nota geral ${esc(k.data.resumo.nota_geral)} · Prioridade: ${esc(k.data.resumo.prioridade_numero_1)}</p>`:''}${pdf}</div></div>
+  <section class="sec"><h2>Linha do tempo</h2><div class="card">${(ev||[]).map(e=>`<div class="crit">${esc({opened:'Abriu o cockpit',section_view:'Viu seção '+(e.meta?.k||''),scroll_end:'Leu até o fim',pdf_download:'Baixou o PDF',whatsapp_click:'Clicou no WhatsApp'}[e.type]||e.type)} <span class="mut">· ${fmt(e.created_at)}</span></div>`).join('')||'<span class="mut">Sem eventos.</span>'}</div></section>`;
+  $('#back').onclick=dash;
+}
+boot();
+</script></body></html>

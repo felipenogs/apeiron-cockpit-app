@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cockpit Apeiron | Sua área</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><span class="brand">Apeiron Lab</span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
+<main id="app" class="wrap"></main>
+<div class="wm" id="wm"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb = supabase.createClient(APX.url, APX.key);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('#app');
+let ctx = {};
+
+$('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) return viewLogin();
+  $('#out').style.display = '';
+  $('#wm').textContent = session.user.email;
+  const { data: cust } = await sb.from('customers').select('*').maybeSingle();
+  if(!cust) return viewNoCustomer(session.user.email);
+  ctx.cust = cust;
+  const { data: ck } = await sb.from('cockpits').select('*').maybeSingle();
+  const { data: it } = await sb.from('intakes').select('*').maybeSingle();
+  ctx.ck = ck; ctx.it = it;
+  if(!it) return viewIntake();
+  if(ck && ck.status === 'ready') return viewCockpit();
+  return viewWaiting();
+}
+
+function viewLogin(msg){
+  app.innerHTML = `<div class="center"><span class="sf" style="font-size:22px">Cockpit Apeiron</span>
+  <h1>Entre na sua área</h1>
+  <p class="mut">Digite o e-mail que você usou na compra. Enviamos um link de acesso para ele. Sem senha.</p>
+  <form id="f" class="card" style="margin-top:22px"><label for="em">Seu e-mail da compra</label>
+  <input id="em" type="email" required autocomplete="email" placeholder="voce@email.com">
+  <button class="btn" style="width:100%;margin-top:18px">Receber link de acesso</button>
+  <div id="m"></div></form></div>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    const email = $('#em').value.trim().toLowerCase();
+    const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname }});
+    b.disabled = false;
+    $('#m').innerHTML = error
+      ? `<div class="msg err">Não encontramos uma compra com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`
+      : `<div class="msg ok">Pronto! Enviamos o link para ${esc(email)}. Abra o e-mail neste mesmo aparelho. Se não chegar em 2 minutos, olhe o spam.</div>`;
+  };
+}
+
+function viewNoCustomer(email){
+  app.innerHTML = `<div class="center"><h1>Não achamos sua compra</h1><p class="mut">O e-mail ${esc(email)} não consta entre as compras. Entre com o e-mail usado no checkout.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Trocar e-mail</button></div>`;
+}
+
+function viewIntake(){
+  app.innerHTML = `<div class="center" style="max-width:560px"><span class="sf" style="font-size:22px">Bem-vinda, bem-vindo</span>
+  <h1>Vamos montar o seu cockpit</h1>
+  <p class="mut">Responda 5 perguntas. Com elas analisamos seu Instagram, LinkedIn, Google e as IAs.</p>
+  <form id="f" class="card" style="margin-top:22px">
+  <label>Seu nome completo</label><input id="nome" required>
+  <label>@ do seu Instagram</label><input id="ig" required placeholder="@seuperfil">
+  <label>Link do seu LinkedIn</label><input id="li" type="url" placeholder="https://linkedin.com/in/seunome">
+  <small class="hint">Se não tiver LinkedIn, deixe em branco.</small>
+  <label>Sua área de atuação</label><input id="area" required placeholder="Ex.: mentor, palestrante, dentista, médico, advogada">
+  <label>Como as pessoas te encontram no Google?</label>
+  <input id="g" required placeholder="Ex.: Julia Freire, dentista em Porto Alegre">
+  <small class="hint">Nome + profissão + cidade. Se seu nome é comum, isso evita confundirmos você com outra pessoa. Exemplos: "Paulo Souza, mentor de finanças em São Paulo".</small>
+  <label>Prints do seu perfil do Instagram (opcional)</label>
+  <input id="files" type="file" accept="image/*" multiple>
+  <small class="hint">Instagram e LinkedIn limitam a leitura automática. Prints do perfil e dos últimos posts deixam a análise mais precisa.</small>
+  <button class="btn" style="width:100%;margin-top:20px">Enviar e gerar meu cockpit</button><div id="m"></div></form></div>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button.btn'); b.disabled = true;
+    try{
+      const paths = [];
+      for(const f of [...$('#files').files].slice(0,8)){
+        const p = `${ctx.cust.id}/${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
+        const { error } = await sb.storage.from('intake').upload(p, f);
+        if(!error) paths.push(p);
+      }
+      await sb.from('customers').update({ name: $('#nome').value.trim() }).eq('id', ctx.cust.id).then(()=>{});
+      const { error } = await sb.rpc('submit_intake', { p_instagram:$('#ig').value.trim(), p_linkedin:$('#li').value.trim(), p_area:$('#area').value.trim(), p_google:$('#g').value.trim(), p_extra:{ nome:$('#nome').value.trim(), prints:paths }});
+      if(error) throw error;
+      boot();
+    }catch(err){ b.disabled=false; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
+  };
+}
+
+function viewWaiting(){
+  const st = ctx.ck?.status;
+  app.innerHTML = `<div class="center"><span class="sf" style="font-size:22px">Recebemos tudo</span>
+  <h1>Seu cockpit está sendo preparado</h1>
+  <p class="mut">Estamos analisando seu Instagram, LinkedIn, Google e as IAs. Quando ficar pronto, ele aparece aqui nesta mesma página. Volte com o mesmo e-mail.</p>
+  <div class="card" style="margin-top:20px"><span class="badge">${st==='failed'?'Precisamos de um ajuste':'Em análise'}</span>
+  <p class="mut" style="margin:12px 0 0">${st==='failed'?'Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.':'Pedidos entram na ordem de chegada.'}</p></div></div>`;
+}
+
+const ev = (type, meta={}) => sb.from('events').insert({ customer_id: ctx.cust.id, type, meta });
+const nota = n => Math.max(0, Math.min(100, Number(n)||0));
+
+function viewCockpit(){
+  const d = ctx.ck.data || {}; const c = d.canais || {};
+  const names = { instagram:'Instagram', linkedin:'LinkedIn', google:'Google', ias:'IAs' };
+  const keys = Object.keys(names).filter(k => c[k]);
+  ev('opened');
+  app.innerHTML = `
+  <p class="mut" style="margin:0">Cockpit Apeiron</p>
+  <h1>${esc(d.pessoa?.nome || ctx.cust.name || 'Seu cockpit')}</h1>
+  <p style="font-size:18px;max-width:720px">${esc(d.resumo?.frase_central)}</p>
+  <div class="grid g4" style="margin:22px 0">
+    <div class="card"><div class="mut">Nota geral</div><b style="font-size:42px;color:var(--gold2)">${nota(d.resumo?.nota_geral)}</b><span class="mut">/100</span>
+    <div class="bar" style="margin-top:10px"><i style="width:${nota(d.resumo?.nota_geral)}%"></i></div></div>
+    <div class="card" style="grid-column:span 2"><div class="mut">Prioridade número 1</div><p style="margin:8px 0 0;font-weight:500">${esc(d.resumo?.prioridade_numero_1)}</p></div>
+    <div class="card"><div class="mut">Arquétipo</div><b style="font-size:22px;color:var(--gold2)">${esc(d.arquetipo?.principal)}</b>${d.arquetipo?.apoio?`<div class="mut">com ${esc(d.arquetipo.apoio)}</div>`:''}</div>
+  </div>
+  <div class="tabs" id="tabs">${keys.map(k=>`<button class="tab" data-k="${k}">${names[k]}<b>${nota(c[k].nota)}</b><span class="mut" style="font-weight:400">de 100</span></button>`).join('')}</div>
+  <div id="chan" class="card"></div>
+  <section class="sec"><h2>Arquétipo: <span class="sf">${esc(d.arquetipo?.principal)}</span></h2><div class="card"><p>${esc(d.arquetipo?.justificativa)}</p><p class="mut">Arquétipo é um modelo de marketing para organizar sua imagem. Não é teste psicológico. A explicação de todos os 12 está no PDF.</p></div></section>
+  <section class="sec"><h2>Proposta de posicionamento</h2><div class="grid g2">
+    <div class="card"><div class="mut">Para quem</div><p>${esc(d.publico?.quem)}</p>${(d.publico?.dores||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+    <div class="card"><div class="mut">Promessa</div><p>${esc(d.proposta_posicionamento?.promessa)}</p>${(d.proposta_posicionamento?.editorias||[]).map(x=>`<span class="chip" title="${esc(x.descricao)}">${esc(x.nome)}</span>`).join('')}</div></div></section>
+  <section class="sec"><h2>Plano de voo</h2><p class="mut">Cada número é uma ação. Quanto mais alto e à direita, mais impacto com menos esforço. Toque para ver e marque como feita.</p>
+  <div class="grid g2"><div class="matrix" id="mx"><span class="ax" style="left:8px;top:6px">Alto impacto</span><span class="ax" style="right:8px;bottom:6px">Mais esforço →</span></div><div class="card" id="pl"></div></div></section>
+  ${d.fontes?.length?`<section class="sec"><h2>Fontes</h2><div class="card">${d.fontes.map(f=>`<div><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></div>`).join('')}</div></section>`:''}
+  <div class="sec"><button class="btn ghost" id="pdf">Baixar o PDF completo</button><span id="pdfm" class="mut" style="margin-left:10px"></span></div>
+  <section class="pitch"><span class="sf" style="font-size:20px">Próximo passo</span>
+  <h2 style="margin-top:6px">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2>
+  <p>${esc(d.pitch?.texto)}</p>
+  <p class="mut">Também temos serviço de social media com acompanhamento de mentoria, se você prefere ter alguém executando ao seu lado.</p>
+  <a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(d.pitch?.whatsapp_url || 'https://wa.me/'+APX.whatsapp)}">Falar com Felipe no WhatsApp</a></section>
+  <div id="end" style="height:1px"></div>`;
+  const show = k => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
+    const x = c[k]; ev('section_view',{k});
+    const crit = (x.criterios||[]).map(r=>`<div class="crit" tabindex="0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tip">${esc(r.comentario)}</div></div>`).join('');
+    let extra = '';
+    if(k==='instagram'){
+      extra += (x.fotos?.length?`<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`:'');
+      extra += x.bio_sugerida?`<h3>Bio sugerida</h3><div class="card" style="background:#0B0B0E">${esc(x.bio_sugerida)}</div>`:'';
+    }
+    if(k==='linkedin'){ extra += x.headline_sugerida?`<h3>Headline sugerida</h3><div class="card" style="background:#0B0B0E">${esc(x.headline_sugerida)}</div>`:''; }
+    if(k==='google'){ extra += (x.resultados?.length?`<h3>Primeira página</h3>${x.resultados.map(r=>`<div class="crit"><span class="badge">${esc(r.posicao)}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="chip ${r.dono==='proprio'?'g':'r'}">${esc(r.dono)}</span></div>`).join('')}`:''); }
+    if(k==='ias'){ extra += (x.assistentes||[]).map(a=>`<div class="card" style="background:#0B0B0E;margin-top:10px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${esc(a.status==='consultado'?'consultado':'não verificado')}</span>${a.status==='consultado'?`<p class="mut">${a.citou_a_pessoa?'Citou você.':'Não citou você.'} ${esc(a.resposta_resumida)}</p>`:''}</div>`).join('') + ((x.o_que_publicar||[]).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
+    $('#chan').innerHTML = `<h2>${names[k]}</h2><div class="grid g2"><div>${crit}<p class="mut" style="font-size:12.5px">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
+      <div><h3 style="margin-top:0">Pontos fortes</h3>${(x.pontos_fortes||[]).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}
+      <h3>Lacunas</h3>${(x.lacunas||[]).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}`;
+    document.querySelectorAll('.crit').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+  };
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.k));
+  if(keys[0]) show(keys[0]);
+
+  const lv = {baixo:0,medio:1,alto:2}; const plan = d.plano_de_voo || []; const done = JSON.parse(localStorage.getItem('done-'+ctx.cust.id)||'[]');
+  const mx = $('#mx');
+  const pos = p => ({ x: 12 + (lv[p.esforco]??1)*38, y: 88 - (lv[p.impacto]??1)*38 });
+  plan.forEach((p,i)=>{ const b=document.createElement('button'); const q=pos(p); b.className='dot'+(done.includes(i)?' done':''); b.textContent=p.ordem||i+1; b.style.left=(q.x+ (i%3-1)*5)+'%'; b.style.top=(q.y+(Math.floor(i/3)%3-1)*5)+'%'; b.onclick=()=>sel(i); b.dataset.i=i; mx.appendChild(b); });
+  function list(s){ $('#pl').innerHTML = plan.map((p,i)=>`<div class="crit" style="cursor:pointer;${s===i?'background:#17171c;border-radius:12px;padding:12px':''}" data-i="${i}"><label style="display:flex;gap:10px;margin:0;align-items:flex-start;color:var(--ivory);cursor:pointer"><input type="checkbox" style="width:20px;margin-top:4px" data-c="${i}" ${done.includes(i)?'checked':''}><span><b>${p.ordem||i+1}. ${esc(p.acao)}</b><br><span class="mut" style="font-size:13px">${esc(p.canal)} · impacto ${esc(p.impacto)} · esforço ${esc(p.esforco)}</span></span></label></div>`).join('');
+    document.querySelectorAll('[data-c]').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.c; const k=done.indexOf(i); k>=0?done.splice(k,1):done.push(i); localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done)); document.querySelector(`.dot[data-i="${i}"]`).classList.toggle('done',done.includes(i));});
+    document.querySelectorAll('#pl .crit').forEach(el=>el.onclick=e=>{ if(e.target.tagName!=='INPUT') sel(+el.dataset.i); }); }
+  function sel(i){ document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i)); list(i); }
+  list(-1);
+
+  $('#wa').onclick = () => ev('whatsapp_click');
+  new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ ev('scroll_end'); o.disconnect(); } },{threshold:1}).observe($('#end'));
+  $('#pdf').onclick = async () => {
+    if(!ctx.ck.pdf_path){ $('#pdfm').textContent='O PDF ainda está sendo finalizado.'; return; }
+    const { data, error } = await sb.storage.from('pdfs').createSignedUrl(ctx.ck.pdf_path, 300, { download: true });
+    if(error){ $('#pdfm').textContent='Não foi possível baixar agora.'; return; }
+    ev('pdf_download'); location.href = data.signedUrl;
+  };
+}
+boot();
+</script></body></html>
