@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cockpit Apeiron | Relatório completo</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--g:#8A6A2E;--ink:#17140E}
+*{box-sizing:border-box}body{margin:0;background:#ECE8DF;color:var(--ink);font:400 14px/1.6 Poppins,system-ui,sans-serif}
+.bar{position:sticky;top:0;background:#07070A;color:#EFEAE0;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+.bar button{background:#C9A66B;border:0;border-radius:99px;padding:10px 22px;font:600 14px Poppins;cursor:pointer}
+.page{max-width:820px;margin:20px auto;background:#fff;padding:48px 56px;box-shadow:0 2px 16px rgba(0,0,0,.12)}
+.cover{background:#07070A;color:#EFEAE0;min-height:900px;display:flex;flex-direction:column;justify-content:center}
+.cover h1{font-size:40px;line-height:1.1;margin:.3em 0;font-weight:600}.sf{font-family:'Bodoni Moda',serif;font-style:italic;color:#E8D3A2}
+h2{font-size:24px;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid #C9A66B;font-weight:600}h3{font-size:16px;margin:22px 0 6px;color:var(--g)}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sc div{border:1px solid #DDD3BF;border-radius:12px;padding:12px;text-align:center}.sc b{font-size:28px;color:var(--g);display:block}
+.bar2{height:8px;background:#EEE6D3;border-radius:9px;margin:4px 0 10px}.bar2 i{display:block;height:100%;background:#C9A66B;border-radius:9px}
+.t{border-left:3px solid #C9A66B;padding:4px 0 4px 12px;margin:8px 0}
+.hl{background:#FBF3E0;border:1px solid #E8D3A2;border-radius:12px;padding:12px 16px;margin:10px 0}
+.pill{display:inline-block;border:1px solid #DDD3BF;border-radius:99px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+.arq{break-inside:avoid;border:1px solid #DDD3BF;border-radius:14px;padding:14px 18px;margin:12px 0}.arq.on{border:2px solid #C9A66B;background:#FBF3E0}
+.pb{break-before:page}small{color:#6b6556}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;max-width:none;padding:28px 36px;break-after:page}.cover{background:#07070A!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4;margin:10mm}
+</style></head><body>
+<div class="bar"><span id="st">Carregando seu relatório…</span><button id="pr" style="display:none">Salvar como PDF</button></div>
+<div id="doc"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="content.js"></script>
+<script>
+const sb=supabase.createClient(APX.url,APX.key);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>Math.max(0,Math.min(100,Number(v)||0));
+const C=window.APX_CONTENT;
+(async()=>{
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){document.getElementById('st').textContent='Entre na sua área primeiro.';return}
+ const {data:cust}=await sb.from('customers').select('id,name,email').maybeSingle();
+ const {data:ck}=await sb.from('cockpits').select('data,status,issued_at').maybeSingle();
+ if(!ck||ck.status!=='ready'){document.getElementById('st').textContent='Seu cockpit ainda não está pronto.';return}
+ const d=ck.data,c=d.canais||{},nome=d.pessoa?.nome||cust.name||'';
+ const names={instagram:'Instagram',linkedin:'LinkedIn',google:'Google',ias:'IAs'};
+ const gl=new Set((C.glossario||[]).map(x=>x.termo));
+ const crit=(x)=>(x.criterios||[]).map(r=>`<div><b>${esc(r.nome)}</b> <small>${n(r.nota)}/100</small><div class="bar2"><i style="width:${n(r.nota)}%"></i></div><small>${esc(r.comentario)}</small></div>`).join('');
+ const chan=k=>{const x=c[k];if(!x)return'';let e='';
+  if(k==='instagram')e=(x.bio_sugerida?`<h3>Bio sugerida</h3><div class="hl">${esc(x.bio_sugerida)}</div>`:'')+((x.destaques_sugeridos||[]).length?`<h3>Destaques sugeridos</h3>${x.destaques_sugeridos.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}`:'');
+  if(k==='linkedin')e=(x.headline_sugerida?`<h3>Headline sugerida</h3><div class="hl">${esc(x.headline_sugerida)}</div>`:'')+(x.sobre_sugerido?`<h3>Sobre sugerido</h3><div class="hl">${esc(x.sobre_sugerido)}</div>`:'');
+  if(k==='google')e=(x.resultados||[]).length?`<h3>Primeira página do Google</h3>${x.resultados.map(r=>`<div class="t">${esc(r.posicao)}. ${esc(r.titulo)} <span class="pill">${esc(r.dono)}</span><br><small>${esc(r.url)}</small></div>`).join('')}`:'';
+  if(k==='ias')e=(x.assistentes||[]).map(a=>`<div class="t"><b>${esc(a.nome)}</b>: ${a.status==='consultado'?esc(a.resposta_resumida||''):'não verificado'}</div>`).join('')+((x.o_que_publicar||[]).length?`<h3>O que publicar</h3>${x.o_que_publicar.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}`:'');
+  return `<section class="page pb"><h2>${names[k]}: ${n(x.nota)}/100</h2>${crit(x)}<h3>Pontos fortes</h3>${(x.pontos_fortes||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')||'-'}<h3>Lacunas</h3>${(x.lacunas||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')||'-'}${e}</section>`};
+ const prin=(d.arquetipo?.principal||'').toLowerCase(),apo=(d.arquetipo?.apoio||'').toLowerCase();
+ document.getElementById('doc').innerHTML=`
+ <section class="page cover"><span class="sf" style="font-size:22px">Apeiron Lab</span><h1>Cockpit Apeiron<br><span class="sf">Relatório completo</span></h1><p style="font-size:18px">${esc(nome)}</p><small style="color:#A8A296">Gerado em ${esc(d.gerado_em||'')}. Documento pessoal, para uso do titular.</small></section>
+ <section class="page"><h2>Resumo</h2><p style="font-size:16px">${esc(d.resumo?.frase_central)}</p><div class="sc">${Object.keys(names).filter(k=>c[k]).map(k=>`<div>${names[k]}<b>${n(c[k].nota)}</b>de 100</div>`).join('')}</div>
+ <div class="hl"><b>Prioridade número 1:</b> ${esc(d.resumo?.prioridade_numero_1)}</div>
+ <p><small>As notas são uma leitura do método Apeiron, com critérios explicados em cada canal. Não são uma medição oficial das plataformas.</small></p>
+ <h3>Para quem você fala</h3><p>${esc(d.publico?.quem)}</p>${(d.publico?.dores||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}
+ <h3>Sua proposta de posicionamento</h3><div class="hl">${esc(d.proposta_posicionamento?.promessa)}</div>${(d.proposta_posicionamento?.editorias||[]).map(e=>`<div class="t"><b>${esc(e.nome)}</b><br>${esc(e.descricao)}</div>`).join('')}</section>
+ ${Object.keys(names).map(chan).join('')}
+ <section class="page pb"><h2>Plano de voo</h2>${(d.plano_de_voo||[]).map(p=>`<div class="t"><b>${esc(p.ordem)}. ${esc(p.acao)}</b><br><small>${esc(p.canal)} · impacto ${esc(p.impacto)} · esforço ${esc(p.esforco)}</small></div>`).join('')}</section>
+ <section class="page pb"><h2>Arquétipos</h2>${(C.arq_intro||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<div class="hl"><b>O seu:</b> ${esc(d.arquetipo?.principal)}${d.arquetipo?.apoio?' (apoio: '+esc(d.arquetipo.apoio)+')':''}<br>${esc(d.arquetipo?.justificativa)}</div>
+ ${(C.arquetipos||[]).map(a=>`<div class="arq ${a.nome.toLowerCase()===prin?'on':''}"><h3 style="margin-top:0">${esc(a.nome)}${a.nome.toLowerCase()===prin?' · o seu principal':a.nome.toLowerCase()===apo?' · o seu de apoio':''}</h3><p><b>Essência:</b> ${esc(a.essencia)}<br><b>Posicionamento:</b> ${esc(a.posicionamento)}<br><b>Como postar:</b> ${esc(a.postar)}<br><b>Como se vestir:</b> ${esc(a.vestir)}</p></div>`).join('')}</section>
+ <section class="page pb"><h2>Glossário</h2>${(C.glossario||[]).map(g=>`<p><b>${esc(g.termo)}:</b> ${esc(g.def)}</p>`).join('')}</section>
+ ${(d.fontes||[]).length?`<section class="page"><h2>Fontes</h2>${d.fontes.map(f=>`<p>${esc(f.titulo)}<br><small>${esc(f.url)}</small></p>`).join('')}</section>`:''}
+ <section class="page pb" style="background:#0F2A1B;color:#EFEAE0"><span class="sf" style="font-size:20px">Próximo passo</span><h2 style="border-color:#2B5A3A;color:#fff">Mentoria com Felipe Nogs</h2><p>${esc(d.pitch?.texto)}</p><p>Também oferecemos serviço de social media com acompanhamento de mentoria.</p><p><b>WhatsApp:</b> <a style="color:#E8D3A2" href="${esc(d.pitch?.whatsapp_url||'https://wa.me/'+APX.whatsapp)}">${esc(d.pitch?.whatsapp_url||'https://wa.me/'+APX.whatsapp)}</a></p></section>`;
+ document.getElementById('st').textContent=nome+' · relatório pronto';
+ const b=document.getElementById('pr');b.style.display='';
+ b.onclick=()=>{sb.from('events').insert({customer_id:cust.id,type:'pdf_download',meta:{}}).then(()=>{});window.print()};
+})();
+</script></body></html>

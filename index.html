@@ -129,7 +129,7 @@ function viewCockpit(){
   <section class="sec"><h2>Plano de voo</h2><p class="mut">Cada número é uma ação. Quanto mais alto e à direita, mais impacto com menos esforço. Toque para ver e marque como feita.</p>
   <div class="grid g2"><div class="matrix" id="mx"><span class="ax" style="left:8px;top:6px">Alto impacto</span><span class="ax" style="right:8px;bottom:6px">Mais esforço →</span></div><div class="card" id="pl"></div></div></section>
   ${d.fontes?.length?`<section class="sec"><h2>Fontes</h2><div class="card">${d.fontes.map(f=>`<div><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></div>`).join('')}</div></section>`:''}
-  <div class="sec"><button class="btn ghost" id="pdf">Baixar o PDF completo</button><span id="pdfm" class="mut" style="margin-left:10px"></span></div>
+  <div class="sec"><button class="btn ghost" id="pdf">Abrir o relatório completo (PDF)</button><span id="pdfm" class="mut" style="margin-left:10px"></span></div>
   <section class="pitch"><span class="sf" style="font-size:20px">Próximo passo</span>
   <h2 style="margin-top:6px">${d.pitch?.tipo==='mentoria_palestrante'?'Mentoria com Felipe Nogs para palestrantes':'Mentoria com Felipe Nogs'}</h2>
   <p>${esc(d.pitch?.texto)}</p>
@@ -168,12 +168,7 @@ function viewCockpit(){
 
   $('#wa').onclick = () => ev('whatsapp_click');
   new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ ev('scroll_end'); o.disconnect(); } },{threshold:1}).observe($('#end'));
-  $('#pdf').onclick = async () => {
-    if(!ctx.ck.pdf_path){ $('#pdfm').textContent='O PDF ainda está sendo finalizado.'; return; }
-    const { data, error } = await sb.storage.from('pdfs').createSignedUrl(ctx.ck.pdf_path, 300, { download: true });
-    if(error){ $('#pdfm').textContent='Não foi possível baixar agora.'; return; }
-    ev('pdf_download'); location.href = data.signedUrl;
-  };
+  $('#pdf').onclick = () => { window.open('pdf.html','_blank'); };
 }
 boot();
 </script></body></html>
