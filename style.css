@@ -45,3 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .tip.on{opacity:1}.tip b{display:block;color:var(--gold2);margin-bottom:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:640px){.wrap{padding:16px 14px}.card{padding:20px;border-radius:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.eta{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eta div{flex:1;min-width:140px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.eta b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#E8D3A2;margin-bottom:4px}
+.eta span{font-size:15px}

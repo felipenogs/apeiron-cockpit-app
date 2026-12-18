@@ -105,9 +105,21 @@ function viewIntake(){
 }
 function viewWaiting(){
   const st = ctx.ck?.status;
-  app.innerHTML = shell(`${steps(2)}<span class="badge">${st==='failed'?'Precisamos de um ajuste':'Em análise'}</span><h2 style="margin-top:12px">Seu cockpit está sendo preparado</h2>
-  <p class="sub">Estamos analisando seu Instagram, LinkedIn, Google e as IAs. Quando ficar pronto, ele aparece aqui nesta mesma página. Volte com o mesmo e-mail.</p>
-  <p class="sub" style="margin-top:14px">${st==='failed'?'Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.':'Pedidos entram na ordem de chegada.'}</p>`);
+  const t0 = new Date(ctx.ck?.created_at || ctx.it?.created_at || Date.now()).getTime();
+  const failed = st==='failed';
+  app.innerHTML = shell(`${steps(2)}<span class="badge">${failed?'Precisamos de um ajuste':(st==='processing'?'Analisando agora':'Na fila')}</span><h2 style="margin-top:12px">Seu cockpit está sendo preparado</h2>
+  <p class="sub">Estamos analisando seu Instagram, LinkedIn, Google e as IAs, e montando seu posicionamento. Quando ficar pronto, ele aparece aqui sozinho, sem precisar recarregar.</p>
+  ${failed?'<p class="sub" style="margin-top:14px">Houve um problema na análise e vamos resolver. Fale com a gente se passar de 48 horas.</p>':`<div class="eta"><div><b>Previsão</b><span>de alguns minutos até 1 hora</span></div><div><b>Pedido enviado</b><span id="el">agora</span></div></div>
+  <p class="sub" style="margin-top:14px">Pode fechar esta página. Volte com o mesmo e-mail e seu cockpit estará aqui. Pedidos entram na ordem de chegada.</p>`}`);
+  if(failed) return;
+  const el = $('#el');
+  const tick = () => { const m = Math.max(0, Math.round((Date.now()-t0)/60000)); if(el) el.textContent = m<1 ? 'agora há pouco' : 'há '+m+' min'; };
+  tick(); const ti = setInterval(tick, 30000);
+  const poll = setInterval(async () => {
+    if(!document.body.contains(el)){ clearInterval(ti); clearInterval(poll); return; }
+    const { data: ck } = await sb.from('cockpits').select('*').eq('customer_id', ctx.cust.id).maybeSingle();
+    if(ck && ck.status==='ready'){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewCockpit(); }
+  }, 15000);
 }
 
 const ev = (type, meta={}) => sb.from('events').insert({ customer_id: ctx.cust.id, type, meta });
