@@ -165,12 +165,12 @@ body.auth-on .who:not(:empty){display:inline-flex}
 @keyframes gp2{50%{opacity:.25}}
 .wcard{width:100%;padding:26px 26px 22px;border-radius:26px;text-align:left}
 .thermo{padding:6px 4px 4px}
-.trk{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);overflow:hidden;margin:10px 12.5% 0}
+.trk{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);overflow:hidden;margin:10px 16.67% 0}
 .tf{position:absolute;left:0;top:0;bottom:0;width:8%;border-radius:99px;background:linear-gradient(90deg,#8a6b2c,#E8D3A2,#C9A96B);box-shadow:0 0 18px rgba(232,211,162,.55);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
 .tf:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:shim 1.9s linear infinite}
 @keyframes shim{from{background-position:200% 0}to{background-position:-20% 0}}
-.tg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),rgba(0,0,0,.25) calc(33.33% - 1px) 33.33%)}
-.thermo ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(50% - 1px),rgba(0,0,0,.25) calc(50% - 1px) 50%)}
+.thermo ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .thermo li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;color:#8d8878}
 .thermo li b{font-size:13px;font-weight:600}.thermo li small{font-size:11.5px;opacity:.8}
 .thermo .nd{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}

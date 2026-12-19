@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#060608">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../cockpit.css">
+<link rel="stylesheet" href="../cockpit.css"><link rel="stylesheet" href="../story.css">
 </head><body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <header class="top"><span id="lk"></span><span id="who" class="who"></span><button id="out" class="btn ghost" style="display:none;padding:8px 16px;font-size:13px">Sair</button></header>
@@ -125,14 +125,14 @@ function viewWaiting(){
   const t0 = new Date(ctx.ck?.created_at || Date.now()).getTime();
   const email = esc(ctx.cust?.email || '');
   const first = esc(((ctx.it?.extra?.nome || ctx.cust?.name || '').trim().split(/\s+/)[0]) || '');
-  const idx = st==='processing' ? 2 : 1;
-  const NODES = [['Pedido recebido','Formulário enviado'],['Na fila','Aguardando a vez'],['Analisando','Seus canais'],['Pronto','Cockpit liberado']];
+  const idx = 1;
+  const NODES = [['Enviado','Recebemos seu formulário'],['Em processamento','Analisando seus canais'],['Disponível','Cockpit liberado']];
   const WP = ['../img/call.jpg','../img/maos-sala.jpg','../img/palco.jpg'];
   document.body.classList.add('auth-on'); app.className='';
   app.innerHTML = `<div class="bgp">${WP.map(x=>`<img src="${x}" alt="" aria-hidden="true">`).join('')}</div><div class="bgw"></div><div class="wsc"></div>
   <section class="wait">
     <div class="wtop"><div class="orb2"><i></i><i></i><i></i><div class="core">${U.logo(54,'w'+Math.random().toString(36).slice(2,5))}</div></div>
-      <span class="wbadge"><b></b>${failed?'Precisamos de um ajuste':(idx===2?'Analisando agora':'Pedido na fila')}</span>
+      <span class="wbadge"><b></b>${failed?'Precisamos de um ajuste':'Em processamento'}</span>
       <h1>${first?'Tudo certo, '+first+'.':'Tudo certo.'}<br><span class="sf">Estamos montando o seu cockpit.</span></h1>
       <p class="lead">Cruzamos o seu Instagram, Google e as IAs para entregar o seu posicionamento e um plano claro de próximos passos.</p></div>
     ${failed?`<div class="wcard glass"><h3>Houve um problema na análise</h3><p class="sub">Já fomos avisados e vamos resolver. Se passar de 48 horas, fale com a gente pelo WhatsApp.</p></div>`:`
@@ -152,7 +152,7 @@ function viewWaiting(){
   const tick = () => {
     const m = Math.max(0, (Date.now()-t0)/60000);
     if(el) el.textContent = m<1 ? 'agora há pouco' : 'há '+Math.round(m)+' min';
-    if(tf){ const creep = Math.min(.9, m/(idx===1?40:20)); tf.style.width = (idx*33.33 + 33.33*creep + (idx===1?4:3)).toFixed(1)+'%'; }
+    if(tf){ const creep = Math.min(.9, m/30); tf.style.width = (50 + 50*creep).toFixed(1)+'%'; }
   };
   tick(); const ti = setInterval(tick, 20000);
   const poll = setInterval(async () => {
@@ -160,7 +160,6 @@ function viewWaiting(){
     const { data: ck } = await sb.from('cockpits').select('*').eq('customer_id', ctx.cust.id).maybeSingle();
     if(!ck) return;
     if(ck.status==='ready'){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewCockpit(); }
-    else if(ck.status !== st){ clearInterval(ti); clearInterval(poll); ctx.ck = ck; viewWaiting(); }
   }, 15000);
 }
 
@@ -216,95 +215,30 @@ function mentoriaData(d){
 }
 function viewCockpit(){
   const d = ctx.ck.data || {}; const c = d.canais || {}; const P = d.pessoa || {}; const { PG, WAURL } = mentoriaData(d);
-  const keys = Object.keys(NM).filter(k => c[k]);
+  const keys = Object.keys(NM).filter(k => k!=='linkedin' && c[k]);
   const nome = P.nome || ctx.cust.name || 'Seu cockpit';
   const arq = d.arquetipo || {}; const pp = d.proposta_posicionamento || {}; const pub = d.publico || {};
   const ph = d.perfil_hoje || {}; const bd = d.bio_e_destaques || {}; const ig = c.instagram || {};
+  const OF = d.oferta || null;
   ev('opened');
   document.body.dataset.view = 'cockpit'; document.body.classList.remove('auth-on');
-  const R = (k,r) => 2*Math.PI*r;
-  const radii = [150,120,90,60];
-  const ring = (k,i) => { const r = radii[i], L = R(k,r); return `<g class="ring" data-k="${k}"><circle class="trk" cx="180" cy="180" r="${r}" fill="none" stroke-width="14"/><circle class="arc" cx="180" cy="180" r="${r}" fill="none" stroke="${COL[k]}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-nota(c[k].nota)/100)}" transform="rotate(-90 180 180)"/><circle cx="180" cy="180" r="${r}" fill="none" stroke="transparent" stroke-width="26"/></g>`; };
-  const OF = d.oferta || null;
-  const secs = [['visao','Visão geral'],...(keys.length?[['canais','Canais']]:[]),['publico','Público'],...(OF?[['oferta','Sua oferta']]:[]),['posicionamento','Posicionamento'],['arquetipo','Arquétipo'],...((bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?[['vitrine','Vitrine']]:[]),['plano','Plano de voo'],['mentoria','Mentoria']];
-  app.className = ''; app.innerHTML = `
-  <div class="shell"><nav class="nav glass" id="nav">${secs.map(([id,t])=>`<a href="#s-${id}" data-s="${id}"><i></i>${t}</a>`).join('')}</nav>
-  <div class="content">
-  <section class="sec" id="s-visao"><div class="hero glass rv">
-    <img src="../img/conceito.jpg" alt="" aria-hidden="true">
-    <div><span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1><p class="lead">${esc(d.resumo?.frase_central)}</p>
-      <div class="legend">${keys.map(k=>`<button data-go="${k}"><i style="background:${COL[k]}"></i>${NM[k]} <b>${nota(c[k].nota)}</b></button>`).join('')}</div>
-      <p class="mut" style="font-size:12.5px;margin-top:14px">Toque em um anel ou em um canal para abrir os detalhes.</p></div>
-    <div class="orbit"><svg viewBox="0 0 360 360" aria-label="Notas por canal">${keys.map(ring).join('')}</svg>
-      <div class="core"><div>${U.logo(54,'c')}<b data-count="${nota(d.resumo?.nota_geral)}">0</b><small id="coreL">Nota geral</small></div></div></div>
-  </div>
-  <div class="kpis rv"><div class="kpi glass tilt"><small>Prioridade número 1</small><b style="font-size:20px;line-height:1.35;font-weight:500">${esc(d.resumo?.prioridade_numero_1)}</b></div>
-   <div class="kpi glass tilt"><small>Arquétipo</small><b>${esc(arq.principal||'-')}</b><span class="mut">${arq.apoio||arq.secundario?'com '+esc(arq.apoio||arq.secundario):''}</span></div>
-   <div class="kpi glass tilt"><small>Ações no plano</small><b>${A(d.plano_de_voo).length}</b><span class="mut" id="donek">0 concluídas</span></div></div></section>
+  const plan = A(d.plano_de_voo).slice(0,10); let done = []; try{ done = JSON.parse(localStorage.getItem('done-'+ctx.cust.id)||'[]') }catch(e){}
+  const bind = root => { root.querySelectorAll('.xc').forEach(x=>x.onclick=()=>x.classList.toggle('open'));
+    root.querySelectorAll('.crit2').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+    root.querySelectorAll('.cpb').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.t).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1800)}).catch(()=>{})}); };
+  const ring = (n,col,label) => { const r=104,L=2*Math.PI*r; return `<div class="rg" style="--ac:${col}"><svg viewBox="0 0 240 240"><circle class="t" cx="120" cy="120" r="${r}" fill="none" stroke-width="12"/><circle class="a" cx="120" cy="120" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-n/100)}" data-L="${L}"/></svg><div class="n"><div><b data-count="${n}">0</b><small>${label}</small></div></div></div>`; };
+  const cnt = (el,to) => { let t0; const dur=1100; const f=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f); };
+  const crit = (x,n) => [...A(x.criterios)].sort((a,b)=>nota(a.nota)-nota(b.nota)).slice(0,n).map(r=>`<div class="cr"><div class="top"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar"><i style="width:${nota(r.nota)}%"></i></div><div class="tx">${esc(r.comentario)}</div></div>`).join('');
+  const more = (k,t) => `<button class="more" data-d="${k}">${t} →</button>`;
 
-  ${keys.length?`<section class="sec" id="s-canais"><span class="eyebrow">Diagnóstico</span><div id="chans">${keys.map(k=>`<div class="chsec" id="ch-${k}"></div>`).join('')}</div></section>`:''}
-
-  <section class="sec rv" id="s-publico"><div class="banner glass"><img src="../img/plateia.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p1')}</span><div class="in"><div><span class="eyebrow">Quem queremos atrair</span><h2>Público e dores</h2></div></div></div>
-    <p style="font-size:17px;max-width:760px">${esc(pub.resumo||pub.quem)}</p>
-    <div class="grid g3">${A(pub.dores).map(x=>{x=O(x);return `<button class="card xc tilt" ><span class="plus">+</span><div class="ic">●</div><h4>${esc(x.titulo)}</h4>${x.texto?`<div class="more">${esc(x.texto)}</div>`:''}</button>`}).join('')}</div>
-    ${A(pub.por_que_importa).length?`<h3>Por que o tema importa</h3><div class="grid g2">${pub.por_que_importa.map(s=>`<div class="card tilt"><div style="font-size:44px;font-weight:600;color:var(--gold2);line-height:1">${esc(s.numero)}</div><p style="margin:8px 0 6px">${esc(s.texto)}</p><span class="mut" style="font-size:12px">${esc(s.fonte)}</span></div>`).join('')}</div>`:''}</section>
-
-  ${OF?`<section class="sec rv" id="s-oferta"><span class="eyebrow">Sua oferta</span><h2>O que você quer oferecer</h2>
-    <div class="grid g2"><div class="card tilt"><small class="mut">Você disse que quer ajudar</small><p style="font-size:18px;margin:4px 0 14px">${esc(OF.para_quem||ctx.it?.extra?.publico_alvo||'')}</p><small class="mut">e oferecer</small><p style="font-size:18px;margin:4px 0 0">${esc(OF.o_que||ctx.it?.extra?.oferta||'')}</p></div>
-    <div class="card tilt"><small class="mut">Leitura do seu perfil hoje</small><p style="margin:6px 0 0">${esc(OF.leitura)}</p></div></div>
-    ${A(OF.ajustes).length?`<h3>Para o perfil vender essa oferta</h3><div class="grid g3">${OF.ajustes.map(x=>{x=O(x);return `<div class="card tilt"><div class="ic">●</div><h4 style="margin:0 0 4px">${esc(x.titulo)}</h4><p class="mut" style="margin:0">${esc(x.texto)}</p></div>`}).join('')}</div>`:''}
-    ${A(OF.formatos).length?`<h3>Formas de apresentar</h3>${OF.formatos.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''}</section>`:''}
-
-  <section class="sec rv" id="s-posicionamento"><div class="banner glass"><img src="../img/microfone.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p2')}</span><div class="in"><div><span class="eyebrow">Direção</span><h2>Proposta de posicionamento</h2></div></div></div>
-    <div class="card" style="padding:34px"><span class="eyebrow">Posicionamento</span><h2 style="font-size:clamp(24px,3.6vw,36px);line-height:1.2">${esc(pp.frase||pp.promessa)}</h2>${pp.descricao?`<p style="color:#CFC9BC;font-size:16px">${esc(pp.descricao)}</p>`:''}</div>
-    ${A(pp.pilares).length?`<h3>Os pilares</h3><div class="grid g3">${pp.pilares.map(x=>{x=O(x);return `<div class="card tilt"><div class="ic">${U.logo(24,'pl'+Math.random().toString(36).slice(2,5))}</div><h4 style="margin:0 0 4px">${esc(x.titulo)}</h4><p class="mut" style="margin:0">${esc(x.texto)}</p></div>`}).join('')}</div>`:''}
-    ${A(pp.como_aparece).length?`<h3>Como isso aparece no perfil</h3><div class="grid g2">${pp.como_aparece.map(x=>`<div class="quote"><b>${esc(x.rotulo)}:</b> ${esc(x.texto)}</div>`).join('')}</div>`:''}
-    ${A(pp.editorias).length?`<h3>Editorias</h3>${(()=>{const w=pp.editorias.map(e=>parseFloat(e.percentual)||(100/pp.editorias.length));const cols=['#E8D3A2','#C9A66B','#8FD6AA','#8FB4E8','#E8A77C'];return `<div class="seg" id="seg">${pp.editorias.map((e,i)=>`<button data-i="${i}" style="flex:${w[i]};background:${cols[i%5]}">${esc(e.nome)}${e.percentual?' '+esc(e.percentual):''}</button>`).join('')}</div><div class="card" id="segd" style="margin-top:12px"></div>`})()}`:''}</section>
-
-  <section class="sec rv" id="s-arquetipo"><div class="banner glass"><img src="../img/palco.jpg" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'p3')}</span><div class="in"><div><span class="eyebrow">Personalidade da marca</span><h2>Seu arquétipo</h2></div></div></div>
-    <div class="card arqhero"><div class="pic" id="arqpic">${U.arqArt(arq.principal||'Sábio')}</div><div class="det"><span class="eyebrow">Principal${arq.apoio||arq.secundario?' · apoio: '+esc(arq.apoio||arq.secundario):''}</span><h2 style="font-size:36px;margin:4px 0 10px">${esc(arq.principal)}</h2><p>${esc(arq.justificativa)}</p>${arq.descricao_principal?`<p class="mut">${esc(arq.descricao_principal)}</p>`:''}
-      ${(arq.como_soa||arq.evitar)?`<div style="margin-top:8px">${A(arq.como_soa).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')}${A(arq.evitar).map(t=>`<span class="chip r">evitar: ${esc(t)}</span>`).join('')}</div>`:''}
-      ${A(arq.frases).map(f=>`<div class="quote">${esc(f)}</div>`).join('')}</div></div>
-    <h3>Os 12 arquétipos</h3><p class="mut" style="margin-top:-4px">Toque em um para ver como se posicionar, postar e se vestir. É um modelo de marketing, não um teste psicológico.</p>
-    <div class="rail" id="rail">${(window.APX_CONTENT?.arquetipos||[]).map((a,i)=>`<button class="rc ${U.arqKey(a.nome)===U.arqKey(arq.principal)?'me':''}" data-i="${i}"><div class="p">${U.arqArt(a.nome)}</div><span>${esc(a.nome)}</span></button>`).join('')}</div>
-    <div class="card det" id="arqd" style="margin-top:6px"></div></section>
-
-  ${(bd.bio||ig.bio_sugerida||A(d.alteracoes).length)?`<section class="sec rv" id="s-vitrine"><span class="eyebrow">Vitrine</span><h2>Bio, destaques e ajustes</h2>
-    <div class="grid g2"><div class="glass phone tilt"><div class="avatar">${U.logo(38,'av')}</div><small class="mut">Nome do perfil</small><div style="font-weight:600;font-size:17px">${esc(bd.nome_perfil||P.nome||'')}</div><small class="mut" style="display:block;margin-top:10px">Bio sugerida</small><div style="white-space:pre-line;margin:2px 0 14px">${esc(bd.bio||ig.bio_sugerida)}</div>${bd.link_bio?`<div class="mut" style="font-size:13px">🔗 ${esc(bd.link_bio)}</div>`:''}<button class="btn ghost" id="cp" style="margin-top:14px;padding:9px 18px;font-size:13px">Copiar bio</button></div>
-    <div>${A(bd.destaques||ig.destaques_sugeridos).length?`<h3 style="margin-top:0">Destaques</h3><div class="grid g3">${A(bd.destaques||ig.destaques_sugeridos).map(x=>{x=O(x);return `<div class="card tilt" style="padding:16px"><div class="ic">●</div><b>${esc(x.titulo)}</b>${x.texto?`<p class="mut" style="margin:4px 0 0;font-size:13px">${esc(x.texto)}</p>`:''}</div>`}).join('')}</div>`:''}${bd.foto_perfil?`<p class="mut" style="margin-top:14px">Foto de perfil: ${esc(bd.foto_perfil)}</p>`:''}</div></div>
-    ${A(d.alteracoes).length?`<h3>O que muda no perfil</h3>${d.alteracoes.map(x=>`<button class="card xc tilt" style="margin-bottom:10px;padding:18px 22px"><span class="plus">+</span><h4>${esc(x.item)}</h4><div class="more" style="max-height:0"><div class="cmp"><div class="h"><small>Hoje</small><br>${esc(x.hoje)}</div><div class="n"><small>Como deve ficar</small><br>${esc(x.como_deve_ficar)}</div></div><p style="margin-top:8px">${esc(x.por_que)}</p></div></button>`).join('')}`:''}</section>`:''}
-
-  <section class="sec rv" id="s-plano"><span class="eyebrow">Plano de voo</span><h2>Por onde começar</h2><p class="mut" style="max-width:640px">Cada número é uma ação. Quanto mais para cima e para a esquerda, mais impacto com menos esforço. Toque, filtre e marque o que já fez.</p>
-    <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><b id="pct" style="color:var(--gold2)">0%</b></div>
-    <div class="fl" id="fl"></div>
-    <div class="grid g2"><div class="matrix" id="mx"><span class="quad" style="left:12px;top:8px">Faça primeiro</span><span class="quad" style="right:12px;top:8px">Planeje</span><span class="quad" style="left:12px;bottom:8px">Rápido e útil</span><span class="quad" style="right:12px;bottom:8px">Deixe para depois</span></div><div class="card" id="pl" style="padding:14px"></div></div>
-    ${d.plano?`<div class="grid g3" style="margin-top:16px">${['hoje','semana','mes'].filter(k=>d.plano[k]).map(k=>{const p=d.plano[k];return `<div class="card tilt"><span class="tag">${k==='mes'?'Este mês':k==='semana'?'Esta semana':'Hoje'}</span><h4 style="margin:8px 0">${esc(p.titulo||p.resumo||'')}</h4>${A(p.itens).map(i=>`<div style="margin:6px 0;font-size:14px"><b>${esc(i.negrito)}</b> ${esc(i.texto)}</div>`).join('')}${A(p.semanas).map((w,i)=>`<div style="margin:6px 0;font-size:14px"><b>Semana ${i+1}:</b> ${esc(w.titulo)}</div>`).join('')}</div>`}).join('')}</div>`:''}</section>
-
-  <section class="sec rv" id="s-mentoria"><div class="pitch glass"><img class="bg" src="../img/palco-azul.jpg" alt="" aria-hidden="true"><img class="me" src="../img/felipe.jpg" alt="Felipe Nogs">
-    <div><span class="eyebrow">Próximo passo</span><h2 style="font-size:clamp(26px,4vw,40px);line-height:1.12">Resolva os gaps deste relatório <span class="sf">com quem faz isso todos os dias.</span></h2>
-    <p style="font-size:16.5px;color:#E3DECF">A <b>Mentoria em grupo com Felipe Nogs</b> tem <b>10 encontros ao vivo</b> para transformar o seu plano de voo em prática, com alguém ao lado para corrigir a rota.</p>
-    ${PG.length?`<div class="pgaps"><small>O que levamos para a mentoria, a partir do seu relatório</small>${PG.map(g=>`<div><i></i>${esc(g)}</div>`).join('')}</div>`:''}
-    <div class="pben">${[['10 encontros ao vivo','Acompanhamento em tempo real, não um curso gravado para assistir sozinho.'],['Em grupo','Você vê os casos dos outros e aprende com os erros e acertos de quem está no mesmo caminho.'],['Focada nos seus gaps','O que apareceu no seu relatório vira tarefa, com revisão e próximo passo.']].map(([t,x])=>`<div><b>${t}</b><span>${x}</span></div>`).join('')}</div>
-    <div class="pcred"><small>Quem conduz</small><b>Felipe Nogs</b><span>Especialista em posicionamento de vendas e estratégia digital</span><ul><li>Já acompanhou creators</li><li>Atua com os maiores palestrantes de todo o Brasil</li><li>Palestrante e gestor de marketing criativo</li></ul></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(WAURL)}">Quero saber da mentoria no WhatsApp</a><button class="btn ghost" id="pdf">Abrir o guia complementar (PDF)</button></div>
-    <p class="mut" style="font-size:12.5px;margin:12px 0 0">Prefere ter alguém executando ao seu lado? Também temos serviço de social media com acompanhamento de mentoria.</p></div></div>
-    <div style="text-align:center;margin-top:34px;opacity:.7">${U.lockup(26)}</div></section>
-  <div id="end" style="height:1px"></div></div></div>`;
-
-  // contagem e anéis
-  const count = (el,to) => { let t0; const dur=1400; const f=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-  document.querySelectorAll('[data-count]').forEach(el=>count(el,+el.dataset.count));
-  setTimeout(()=>document.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.to),150);
-  const coreB = $('.core b'), coreL = $('#coreL'); const baseN = +coreB.dataset.count;
-  document.querySelectorAll('.ring').forEach(r=>{const k=r.dataset.k;
-    r.onmouseenter=()=>{coreB.textContent=nota(c[k].nota);coreL.textContent=NM[k]};
-    r.onmouseleave=()=>{coreB.textContent=baseN;coreL.textContent='Nota geral'};
-    r.onclick=()=>goChan(k);});
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goChan(b.dataset.go));
-
-  // canais
-  async function renderChan(k){
-    const T = $('#ch-'+k); const x = c[k];
+  /* ---------- detalhes (abrem em painel) ---------- */
+  const vit = () => { if(!(bd.bio||ig.bio_sugerida||A(d.alteracoes).length)) return '';
+    const dest = A(bd.destaques||ig.destaques_sugeridos);
+    return `<h3>Bio sugerida</h3><div class="card"><small class="mut">Nome do perfil</small><div style="font-weight:600;font-size:17px">${esc(bd.nome_perfil||P.nome||'')}</div><div style="white-space:pre-line;margin:12px 0">${esc(bd.bio||ig.bio_sugerida)}</div>${bd.link_bio?`<div class="mut" style="font-size:13px">🔗 ${esc(bd.link_bio)}</div>`:''}<button class="btn ghost" id="cp" style="margin-top:12px;padding:9px 18px;font-size:13px">Copiar bio</button></div>
+    ${dest.length?`<h3>Destaques</h3><div class="grid g3">${dest.map(x=>{x=O(x);return `<div class="card tilt" style="padding:16px"><b>${esc(x.titulo)}</b>${x.texto?`<p class="mut" style="margin:4px 0 0;font-size:13px">${esc(x.texto)}</p>`:''}</div>`}).join('')}</div>`:''}
+    ${A(d.alteracoes).length?`<h3>O que muda no perfil</h3>${d.alteracoes.map(x=>`<button class="card xc tilt" style="margin-bottom:10px;padding:18px 22px"><span class="plus">+</span><h4>${esc(x.item)}</h4><div class="more" style="max-height:0"><div class="cmp"><div class="h"><small>Hoje</small><br>${esc(x.hoje)}</div><div class="n"><small>Como deve ficar</small><br>${esc(x.como_deve_ficar)}</div></div><p style="margin-top:8px">${esc(x.por_que)}</p></div></button>`).join('')}`:''}`; };
+  async function chanHtml(k){
+    const x = c[k];
     const crit = A(x.criterios).map(r=>`<div class="crit2"><div class="top"><span>${esc(r.nome)}</span><b>${nota(r.nota)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${nota(r.nota)}%"></i></div><div class="tipx">${esc(r.comentario)}</div></div>`).join('');
     let extra='';
     if(k==='instagram'){
@@ -315,71 +249,112 @@ function viewCockpit(){
       if(A(x.posts_funcionam).length) extra += `<h3>Posts que estão funcionando</h3><div class="grid g3">${(await Promise.all(x.posts_funcionam.map(p=>postCard(p,true)))).join('')}</div>`;
       if(A(x.posts_melhorar).length) extra += `<h3>O que precisa melhorar</h3><div class="grid g3">${(await Promise.all(x.posts_melhorar.map(p=>postCard(p,false)))).join('')}</div>`;
       extra += perfilOtimHtml(x.perfil_otimizado);
-      if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
+      extra += vit(); if(A(x.fotos).length) extra += `<h3>Seu perfil</h3><div class="photos">${x.fotos.map(f=>`<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.legenda)}">`).join('')}</div>`;
     }
     if(k==='linkedin'){ if(x.headline_sugerida) extra += `<h3>Headline sugerida</h3><div class="quote">${esc(x.headline_sugerida)}</div>`; if(x.sobre_sugerido) extra += `<h3>Sobre sugerido</h3><div class="quote" style="white-space:pre-line">${esc(x.sobre_sugerido)}</div>`; }
     if(k==='google'){ extra += (A(x.resultados).length?`<h3>Primeira página</h3>${x.resultados.map(r=>`<div class="card" style="padding:14px 18px;margin:8px 0"><span class="badge">${esc(r.posicao)}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> <span class="chip ${r.dono==='proprio'?'g':'r'}">${r.dono==='proprio'?'seu':r.dono==='homonimo'?'homônimo':'terceiro'}</span></div>`).join('')}`:''); }
     if(k==='ias'){ extra += geoHtml(x.geo) + `<div class="grid g3" style="margin-top:14px">${A(x.assistentes).map(a=>`<div class="card tilt" style="padding:18px"><b>${esc(a.nome)}</b> <span class="chip ${a.status==='consultado'?'g':''}">${a.status==='consultado'?'consultado':'não verificado'}</span>${a.status==='consultado'?`<p class="mut" style="margin:8px 0 0;font-size:13.5px">${a.citou_a_pessoa?'Citou você. ':'Não citou você. '}${esc(a.resposta_resumida)}</p>`:''}</div>`).join('')}</div>`+(A(x.o_que_publicar).length?`<h3>O que publicar para as IAs te encontrarem</h3>${x.o_que_publicar.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''); }
-    T.innerHTML = `<div class="banner glass"><img src="${IMG[k]}" alt="" aria-hidden="true"><span class="logo-wm">${U.logo(36,'cb'+k)}</span><div class="in"><div><h2>${NM[k]}</h2>${x.leitura?`<p style="margin:6px 0 0;color:#DAD4C6;max-width:560px">${esc(x.leitura)}</p>`:''}</div><div style="font-size:54px;font-weight:600;color:var(--gold2);line-height:1">${nota(x.nota)}<span class="mut" style="font-size:16px">/100</span></div></div></div>
-      <div class="grid g2"><div class="card"><h3 style="margin-top:0">Critérios</h3>${crit}<p class="mut" style="font-size:12.5px;margin:10px 0 0">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
+    return `<div class="grid g2"><div class="card"><h3 style="margin-top:0">Critérios</h3>${crit}<p class="mut" style="font-size:12.5px;margin:10px 0 0">Passe o mouse ou toque em um critério para ver o motivo.</p></div>
       <div class="card"><h3 style="margin-top:0">Pontos fortes</h3>${A(x.pontos_fortes).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}<h3>Lacunas</h3>${A(x.lacunas).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>${extra}${planoAcao(k,x)}${metodoHtml(k)}`;
-    document.querySelectorAll('.crit2').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
-    document.querySelectorAll('.cpb').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.t).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1800)}).catch(()=>{})});
-    bindInteractive(T);U.termify(T);
   }
-  function goChan(k){ ($('#ch-'+k)||$('#s-canais')).scrollIntoView({behavior:'smooth'}); }
-  keys.forEach(k=>renderChan(k));
-  if('IntersectionObserver' in window){ const seen={}; const io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id.slice(3); if(e.isIntersecting&&!seen[k]){seen[k]=1;ev('section_view',{k});}}),{threshold:.25}); keys.forEach(k=>{const el=$('#ch-'+k); if(el) io.observe(el)}); }
+  const detail = {
+    publico: async () => `${A(pub.por_que_importa).length?`<h3 style="margin-top:0">Por que o tema importa</h3><div class="grid g2">${pub.por_que_importa.map(s=>`<div class="card tilt"><div style="font-size:44px;font-weight:600;color:var(--gold2);line-height:1">${esc(s.numero)}</div><p style="margin:8px 0 6px">${esc(s.texto)}</p><span class="mut" style="font-size:12px">${esc(s.fonte)}</span></div>`).join('')}</div>`:''}
+      ${OF?`<h3>Sua oferta</h3><div class="grid g2"><div class="card"><small class="mut">Você disse que quer ajudar</small><p style="font-size:18px;margin:4px 0 14px">${esc(OF.para_quem||ctx.it?.extra?.publico_alvo||'')}</p><small class="mut">e oferecer</small><p style="font-size:18px;margin:4px 0 0">${esc(OF.o_que||ctx.it?.extra?.oferta||'')}</p></div><div class="card"><small class="mut">Leitura do seu perfil hoje</small><p style="margin:6px 0 0">${esc(OF.leitura)}</p></div></div>
+      ${A(OF.ajustes).length?`<h3>Para o perfil vender essa oferta</h3><div class="grid g3">${OF.ajustes.map(x=>{x=O(x);return `<div class="card tilt"><h4 style="margin:0 0 4px">${esc(x.titulo)}</h4><p class="mut" style="margin:0">${esc(x.texto)}</p></div>`}).join('')}</div>`:''}
+      ${A(OF.formatos).length?`<h3>Formas de apresentar</h3>${OF.formatos.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''}`:''}`,
+    posicionamento: async () => `${A(pp.como_aparece).length?`<h3 style="margin-top:0">Como isso aparece no perfil</h3><div class="grid g2">${pp.como_aparece.map(x=>`<div class="quote"><b>${esc(x.rotulo)}:</b> ${esc(x.texto)}</div>`).join('')}</div>`:''}
+      ${A(pp.editorias).length?`<h3>Editorias</h3>${(()=>{const w=pp.editorias.map(e=>parseFloat(e.percentual)||(100/pp.editorias.length));const cols=['#E8D3A2','#C9A66B','#8FD6AA','#8FB4E8','#E8A77C'];return `<div class="seg" id="seg">${pp.editorias.map((e,i)=>`<button data-i="${i}" style="flex:${w[i]};background:${cols[i%5]}">${esc(e.nome)}${e.percentual?' '+esc(e.percentual):''}</button>`).join('')}</div><div class="card" id="segd" style="margin-top:12px"></div>`})()}`:''}`,
+    arquetipo: async () => `${arq.descricao_principal?`<p class="mut" style="margin-top:0">${esc(arq.descricao_principal)}</p>`:''}${(arq.como_soa||arq.evitar)?`<div>${A(arq.como_soa).map(t=>`<span class="chip g">${esc(t)}</span>`).join('')}${A(arq.evitar).map(t=>`<span class="chip r">evitar: ${esc(t)}</span>`).join('')}</div>`:''}${A(arq.frases).map(f=>`<div class="quote">${esc(f)}</div>`).join('')}
+      <h3>Os 12 arquétipos</h3><p class="mut" style="margin-top:-4px">Toque em um para ver como se posicionar, postar e se vestir. É um modelo de marketing, não um teste psicológico.</p>
+      <div class="rail" id="rail">${(window.APX_CONTENT?.arquetipos||[]).map((a,i)=>`<button class="rc ${U.arqKey(a.nome)===U.arqKey(arq.principal)?'me':''}" data-i="${i}"><div class="p">${U.arqArt(a.nome)}</div><span>${esc(a.nome)}</span></button>`).join('')}</div><div class="card det" id="arqd" style="margin-top:6px"></div>`,
+    plano: async () => `<p class="mut" style="margin-top:0">Quanto mais para cima e para a esquerda, mais impacto com menos esforço. Toque em um número para marcar como feito.</p><div class="matrix" id="mx"><span class="quad" style="left:12px;top:8px">Faça primeiro</span><span class="quad" style="right:12px;top:8px">Planeje</span><span class="quad" style="left:12px;bottom:8px">Rápido e útil</span><span class="quad" style="right:12px;bottom:8px">Deixe para depois</span></div>
+      ${d.plano?`<div class="grid g3" style="margin-top:16px">${['hoje','semana','mes'].filter(k=>d.plano[k]).map(k=>{const p=d.plano[k];return `<div class="card tilt"><span class="tag">${k==='mes'?'Este mês':k==='semana'?'Esta semana':'Hoje'}</span><h4 style="margin:8px 0">${esc(p.titulo||p.resumo||'')}</h4>${A(p.itens).map(i=>`<div style="margin:6px 0;font-size:14px"><b>${esc(i.negrito)}</b> ${esc(i.texto)}</div>`).join('')}${A(p.semanas).map((w,i)=>`<div style="margin:6px 0;font-size:14px"><b>Semana ${i+1}:</b> ${esc(w.titulo)}</div>`).join('')}</div>`}).join('')}</div>`:''}`
+  };
+  keys.forEach(k => { detail[k] = () => chanHtml(k); });
+  const dTitle = k => NM[k] ? 'Diagnóstico: '+NM[k] : ({publico:'Público e oferta',posicionamento:'Posicionamento',arquetipo:'Arquétipos',plano:'Matriz do plano de voo'})[k];
 
-  // editorias
-  if(A(pp.editorias).length){ const show=i=>{const e=pp.editorias[i];$('#segd').innerHTML=`<b>${esc(e.nome)}</b>${e.percentual?` <span class="tag">${esc(e.percentual)} do feed</span>`:''}<p class="mut" style="margin:6px 0 0">${esc(e.descricao)}</p>`;document.querySelectorAll('#seg button').forEach((b,j)=>b.classList.toggle('on',j===i))};document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0); }
+  /* ---------- páginas ---------- */
+  const pages = [];
+  pages.push({t:'Início',ac:'#E8D3A2',c:true,ring:nota(d.resumo?.nota_geral),html:`<span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1>${ring(nota(d.resumo?.nota_geral),'#E8D3A2','nota geral')}<p class="lead" style="margin-left:auto;margin-right:auto">${esc(d.resumo?.frase_central)}</p><p class="hint">Deslize ou use as setas para ver cada resultado</p>`});
+  if(keys.length) pages.push({t:'Canais',ac:'#8FD6AA',html:`<span class="eyebrow">Onde você está hoje</span><h2 class="q">Sua nota em cada canal</h2><div id="chr">${keys.map((k,i)=>`<button class="chr ${i?'':'on'}" data-k="${k}"><span class="n">${NM[k]}</span><span class="t"><i data-w="${nota(c[k].nota)}" style="background:${COL[k]}"></i></span><b>${nota(c[k].nota)}</b></button>`).join('')}</div><p class="rd" id="chrd">${esc(c[keys[0]].leitura||'')}</p>`,
+    init(el){ el.querySelectorAll('.chr').forEach(b=>b.onclick=()=>{el.querySelectorAll('.chr').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#chrd').textContent=c[b.dataset.k].leitura||''}); },
+    show(el){ el.querySelectorAll('.chr .t i').forEach(i=>setTimeout(()=>i.style.width=i.dataset.w+'%',120)); }, hide(el){ el.querySelectorAll('.chr .t i').forEach(i=>i.style.width='0'); }});
+  keys.forEach(k => { const x = c[k];
+    pages.push({t:NM[k],ac:COL[k],k,ring:nota(x.nota),html:`<span class="eyebrow">${NM[k]}</span>${ring(nota(x.nota),COL[k],'de 100')}${x.leitura?`<p class="lead" style="margin-top:6px">${esc(x.leitura)}</p>`:''}
+      <div class="two"><div><h4>O que funciona</h4>${A(x.pontos_fortes).slice(0,1).map(t=>`<div class="li"><span>${esc(t)}</span></div>`).join('')||'<span class="mut">Sem itens</span>'}</div><div><h4>O que falta</h4>${A(x.lacunas).slice(0,1).map(t=>`<div class="li r"><span>${esc(t)}</span></div>`).join('')||'<span class="mut">Sem itens</span>'}</div></div>
+      ${more(k,'Ver diagnóstico completo, critérios e plano de ação')}`,
+      }); });
+  { const dores = A(pub.dores);
+    pages.push({t:'Público',ac:'#8FB4E8',html:`<span class="eyebrow">Quem queremos atrair</span><h2 class="q ${String(pub.resumo||pub.quem||'').length>90?'s':''}">${esc(pub.resumo||pub.quem||'Seu público')}</h2>${dores.length?`<h4>O que tira o sono dele</h4><div class="xl">${dores.map(x=>{x=O(x);return `<button class="xi"><b>${esc(x.titulo)}</b>${x.texto?`<span>${esc(x.texto)}</span>`:''}</button>`}).join('')}</div>`:''}${(A(pub.por_que_importa).length||OF)?more('publico','Ver números e a sua oferta'):''}`,
+      init(el){ el.querySelectorAll('.xi').forEach(b=>b.onclick=()=>b.classList.toggle('open')); }}); }
+  { const pil = A(pp.pilares).map(O);
+    pages.push({t:'Posicionamento',ac:'#C9A66B',html:`<span class="eyebrow">Direção</span><h2 class="q sf2">${esc(pp.frase||pp.promessa||'')}</h2>${pp.descricao?`<p class="rd" style="min-height:0">${esc(pp.descricao)}</p>`:''}${pil.length?`<h4>Os pilares</h4><div class="pils">${pil.map((x,i)=>`<button class="pil ${i?'':'on'}" data-i="${i}">${esc(x.titulo)}</button>`).join('')}</div><p class="rd" id="pild">${esc(pil[0].texto||'')}</p>`:''}${(A(pp.como_aparece).length||A(pp.editorias).length)?more('posicionamento','Ver como aparece no perfil'):''}`,
+      init(el){ el.querySelectorAll('.pil').forEach(b=>b.onclick=()=>{el.querySelectorAll('.pil').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#pild').textContent=pil[+b.dataset.i].texto||''}); }}); }
+  pages.push({t:'Arquétipo',ac:'#E8A77C',c:true,html:`<span class="eyebrow">Personalidade da marca</span><div class="arqp">${U.arqArt(arq.principal||'Sábio')}</div><h2 class="q" style="margin-bottom:4px">${esc(arq.principal||'-')}</h2>${(arq.apoio||arq.secundario)?`<div class="mut">com ${esc(arq.apoio||arq.secundario)}</div>`:''}<p class="lead" style="margin-left:auto;margin-right:auto">${esc(arq.justificativa)}</p>${more('arquetipo','Explorar os 12 arquétipos')}`});
+  if(plan.length) pages.push({t:'Plano de voo',ac:'#8FD6AA',html:`<span class="eyebrow">Plano de voo</span><h2 class="q" style="margin-bottom:10px">Por onde começar</h2><div class="pk"><div class="bar"><i id="pbar" style="width:0"></i></div><b id="pct">0%</b></div><div id="cks"></div>${more('plano','Ver matriz de impacto e esforço')}`, init(){ drawPlan(); }});
+  pages.push({t:'Próximo passo',ac:'#E8D3A2',html:`<span class="eyebrow">Próximo passo</span><div class="pitchm"><img src="../img/felipe.jpg" alt="Felipe Nogs"><div><b>Felipe Nogs</b><span>Especialista em posicionamento de vendas e estratégia digital</span></div></div><h2 class="q">Resolva os gaps deste relatório <span class="sf">com quem faz isso todos os dias.</span></h2><p class="rd" style="min-height:0">A <b>Mentoria em grupo</b> tem <b>10 encontros ao vivo</b> para transformar o seu plano de voo em prática, com alguém ao lado para corrigir a rota.</p>${PG.length?`<h4>O que levamos para a mentoria</h4><div class="pgl">${PG.slice(0,3).map(g=>`<div><i></i>${esc(g)}</div>`).join('')}</div>`:''}<div class="btns"><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(WAURL)}">Quero saber da mentoria</a><button class="btn ghost" id="pdf">Guia em PDF</button></div>`,
+    init(el){ el.querySelector('#wa').onclick=()=>ev('whatsapp_click'); el.querySelector('#pdf').onclick=()=>{ window.open('../pdf.html','_blank'); }; }});
 
-  // arquétipos
-  const lib = window.APX_CONTENT?.arquetipos||[];
-  const showArq = i => { const a=lib[i]; if(!a) return; document.querySelectorAll('.rc').forEach((b,j)=>b.classList.toggle('on',j===i));
-    $('#arqd').innerHTML=`<div class="arqhero" style="grid-template-columns:170px 1fr"><div class="pic" style="aspect-ratio:1;border-radius:20px;overflow:hidden">${U.arqArt(a.nome)}</div><div><h3 style="margin:0 0 8px">${esc(a.nome)}</h3><dl><div><dt>Essência</dt><dd>${esc(a.essencia)}</dd></div><div><dt>Como se posicionar</dt><dd>${esc(a.posicionamento)}</dd></div><div><dt>Como postar</dt><dd>${esc(a.postar)}</dd></div><div><dt>Como se vestir</dt><dd>${esc(a.vestir)}</dd></div></dl></div></div>`; };
-  document.querySelectorAll('.rc').forEach(b=>b.onclick=()=>showArq(+b.dataset.i));
-  const mi = Math.max(0,lib.findIndex(a=>U.arqKey(a.nome)===U.arqKey(arq.principal))); showArq(mi);
-  const mine = document.querySelector('.rc.me'); if(mine) $('#rail').scrollLeft = mine.offsetLeft - 20;
+  /* ---------- palco ---------- */
+  app.className = '';
+  app.innerHTML = `<div class="story" id="story">${pages.map((p,i)=>`<section class="st-page" data-i="${i}" style="--ac:${p.ac}"><div class="pc ${p.c?'c':''}">${p.html}</div></section>`).join('')}
+    <button class="st-arr l" id="pl" aria-label="Anterior">‹</button><button class="st-arr r" id="pn" aria-label="Próxima">›</button>
+    <nav class="st-nav" aria-label="Páginas">${pages.map((p,i)=>`<button data-i="${i}" aria-label="${i+1} de ${pages.length}: ${esc(p.t)}"></button>`).join('')}</nav></div>
+    <div class="sheet" id="sheet"><div class="bk"></div><div class="pnl"><div class="hd"><b id="sht"></b><button class="x" id="shx" aria-label="Fechar">×</button></div><div id="shb"></div></div></div>`;
+  const story = $('#story'), els = [...story.querySelectorAll('.st-page')], dots = [...story.querySelectorAll('.st-nav button')];
+  let cur = -1; const seen = new Set(); let reached = false;
 
-  // vitrine
-  const cp=$('#cp'); if(cp) cp.onclick=()=>{navigator.clipboard?.writeText(bd.bio||ig.bio_sugerida||'').then(()=>{cp.textContent='Copiado';setTimeout(()=>cp.textContent='Copiar bio',1800)}).catch(()=>{})};
-
-  // plano de voo
-  const plan = A(d.plano_de_voo); const lv={baixo:0,medio:1,alto:2}; let done=[]; try{done=JSON.parse(localStorage.getItem('done-'+ctx.cust.id)||'[]')}catch(e){}
-  let filt='Todos',selI=-1; const chans=['Todos',...new Set(plan.map(p=>p.canal).filter(Boolean))];
-  const mx=$('#mx');
-  const draw=()=>{ mx.querySelectorAll('.dot').forEach(x=>x.remove());
-    plan.forEach((p,i)=>{const b=document.createElement('button');const vis=filt==='Todos'||p.canal===filt;b.className='dot'+(done.includes(i)?' done':'')+(selI===i?' sel':'')+(vis?'':' dim');b.textContent=p.ordem||i+1;
-      b.style.left=(14+(lv[p.esforco]??1)*36+((i%3)-1)*4)+'%';b.style.top=(84-(lv[p.impacto]??1)*34+((Math.floor(i/3)%3)-1)*5)+'%';b.title=p.acao;b.onclick=()=>{selI=i;draw();list()};mx.appendChild(b)});
-    $('#fl').innerHTML=chans.map(x=>`<button class="${x===filt?'on':''}" data-f="${esc(x)}">${esc(x)}</button>`).join('');
-    document.querySelectorAll('#fl button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;draw();list()});
-    const pc=plan.length?Math.round(done.length/plan.length*100):0;$('#pbar').style.width=pc+'%';$('#pct').textContent=pc+'%';$('#donek').textContent=done.length+' concluída'+(done.length===1?'':'s'); };
-  const list=()=>{ $('#pl').innerHTML=plan.map((p,i)=>({p,i})).filter(({p})=>filt==='Todos'||p.canal===filt).map(({p,i})=>`<div class="item ${selI===i?'sel':''}" data-i="${i}"><input type="checkbox" data-c="${i}" ${done.includes(i)?'checked':''}><span><b>${esc(p.ordem||i+1)}. ${esc(p.acao)}</b><br><span class="mut" style="font-size:13px">${esc(p.canal)} · impacto ${esc(p.impacto)} · esforço ${esc(p.esforco)}</span></span></div>`).join('');
-    document.querySelectorAll('#pl .item').forEach(el=>el.onclick=e=>{if(e.target.tagName==='INPUT')return;selI=+el.dataset.i;draw();list()});
-    document.querySelectorAll('#pl [data-c]').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.c,k=done.indexOf(i);k>=0?done.splice(k,1):done.push(i);try{localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done))}catch(e){}draw()}); };
-  draw();list();
-
-  // interações gerais
-  function bindInteractive(root){
-    root.querySelectorAll('.xc').forEach(x=>x.onclick=()=>x.classList.toggle('open'));
-    root.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*7+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
+  function drawPlan(){
+    const L = $('#cks'); if(L) { L.innerHTML = plan.map((p,i)=>`<button class="ck ${done.includes(i)?'done':''}" data-i="${i}"><i>✓</i><span><b>${esc(p.ordem||i+1)}. ${esc(p.acao)}</b><small>${esc(p.canal||'')} · impacto ${esc(p.impacto||'')} · esforço ${esc(p.esforco||'')}</small></span></button>`).join('');
+      L.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=done.indexOf(i);k>=0?done.splice(k,1):done.push(i);try{localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done))}catch(e){}drawPlan();drawMx();}); }
+    const pc = plan.length?Math.round(done.length/plan.length*100):0; const pb=$('#pbar'); if(pb){pb.style.width=pc+'%';$('#pct').textContent=pc+'%';}
   }
-  bindInteractive(document);
-  U.termify(document.querySelector('.content'),{skip:'h1,h2,h3,.eyebrow,.nav,button,a,.no-term,svg,.tag,.chip,.badge,.legend,.ctabs,#chans,.rail,#arqd,#pl,.logo-wm'});
-  document.querySelectorAll('.xc .more').forEach(m=>{}); 
+  function drawMx(){ const mx=$('#mx'); if(!mx) return; const lv={baixo:0,medio:1,alto:2}; mx.querySelectorAll('.dot').forEach(x=>x.remove());
+    plan.forEach((p,i)=>{const b=document.createElement('button');b.className='dot'+(done.includes(i)?' done':'');b.textContent=p.ordem||i+1;b.style.left=(14+(lv[p.esforco]??1)*36+((i%3)-1)*4)+'%';b.style.top=(84-(lv[p.impacto]??1)*34+((Math.floor(i/3)%3)-1)*5)+'%';b.title=p.acao;
+      b.onclick=()=>{const k=done.indexOf(i);k>=0?done.splice(k,1):done.push(i);try{localStorage.setItem('done-'+ctx.cust.id,JSON.stringify(done))}catch(e){}drawPlan();drawMx()};mx.appendChild(b)}); }
 
-  // revelar e navegação ativa
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
-  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-  const links=[...document.querySelectorAll('#nav a')];
-  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on','s-'+l.dataset.s===e.target.id))}}),{rootMargin:'-35% 0px -55% 0px'});
-  document.querySelectorAll('.sec').forEach(el=>io2.observe(el));
-  links.forEach(l=>l.onclick=e=>{e.preventDefault();document.getElementById('s-'+l.dataset.s).scrollIntoView({behavior:'smooth'})});
+  pages.forEach((p,i)=>{ if(p.init) p.init(els[i]); });
+  U.termify(story,{skip:'h1,h2,h3,h4,.eyebrow,button,a,.no-term,svg,.tag,.chip,.badge,.rg,.q,.chr,.cr .top,.pitchm'});
 
-  $('#wa').onclick = () => ev('whatsapp_click');
-  new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ ev('scroll_end'); o.disconnect(); } },{threshold:1}).observe($('#end'));
-  $('#pdf').onclick = () => { window.open('../pdf.html','_blank'); };
+  function go(n){ n = Math.max(0,Math.min(pages.length-1,n)); if(n===cur) return;
+    if(cur>=0 && pages[cur].hide) pages[cur].hide(els[cur]);
+    if(cur>=0){ const o=els[cur]; o.querySelectorAll('.rg .a').forEach(a=>{a.style.transition='none';a.style.strokeDashoffset=a.dataset.L;void a.getBoundingClientRect();a.style.transition=''}); }
+    els.forEach((el,j)=>{el.classList.toggle('on',j===n);el.classList.toggle('prev',j<n)});
+    story.style.setProperty('--ac',pages[n].ac);
+    dots.forEach((b,j)=>{b.classList.toggle('on',j===n);b.classList.toggle('seen',seen.has(j)&&j!==n)});
+    seen.add(n); cur = n; els[n].scrollTop = 0;
+    $('#pl').disabled = n===0; $('#pn').disabled = n===pages.length-1;
+    const el = els[n];
+    setTimeout(()=>{ el.querySelectorAll('.rg .a').forEach(a=>a.style.strokeDashoffset=a.dataset.to); el.querySelectorAll('[data-count]').forEach(b=>cnt(b,+b.dataset.count)); if(pages[n].show) pages[n].show(el); },160);
+    if(pages[n].k) ev('section_view',{k:pages[n].k});
+    if(n===pages.length-1 && !reached){ reached = true; ev('scroll_end'); }
+    try{ history.replaceState(null,'','#'+(n+1)); }catch(e){}
+  }
+  $('#pl').onclick = () => go(cur-1); $('#pn').onclick = () => go(cur+1);
+  dots.forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  let sx=0, sy=0; story.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  story.addEventListener('touchend',e=>{ if($('#sheet').classList.contains('on')) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3) go(cur+(dx<0?1:-1)); },{passive:true});
+  window.onkeydown = e => { const open=$('#sheet')?.classList.contains('on'); if(e.key==='Escape'&&open) return closeSheet(); if(open) return; if(e.key==='ArrowRight'||e.key==='PageDown') go(cur+1); if(e.key==='ArrowLeft'||e.key==='PageUp') go(cur-1); };
+
+  /* painel de detalhes */
+  const sheet=$('#sheet'), shb=$('#shb');
+  async function openSheet(k){ shb.innerHTML = '<p class="mut">Carregando…</p>'; $('#sht').textContent = dTitle(k); sheet.classList.add('on'); $('.pnl',sheet).scrollTop = 0;
+    shb.innerHTML = await detail[k](); bind(shb);
+    shb.querySelectorAll('.tilt').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg');el.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5))*7+'deg')};el.onmouseleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
+    const cp=$('#cp',shb); if(cp) cp.onclick=()=>{navigator.clipboard?.writeText(bd.bio||ig.bio_sugerida||'').then(()=>{cp.textContent='Copiado';setTimeout(()=>cp.textContent='Copiar bio',1800)}).catch(()=>{})};
+    if(k==='plano') drawMx();
+    if(k==='posicionamento' && A(pp.editorias).length){ const show=i=>{const e=pp.editorias[i];$('#segd',shb).innerHTML=`<b>${esc(e.nome)}</b>${e.percentual?` <span class="tag">${esc(e.percentual)} do feed</span>`:''}<p class="mut" style="margin:6px 0 0">${esc(e.descricao)}</p>`;shb.querySelectorAll('#seg button').forEach((b,j)=>b.classList.toggle('on',j===i))};shb.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0); }
+    if(k==='arquetipo'){ const lib=window.APX_CONTENT?.arquetipos||[]; const showArq=i=>{const a=lib[i]; if(!a) return; shb.querySelectorAll('.rc').forEach((b,j)=>b.classList.toggle('on',j===i));
+        $('#arqd',shb).innerHTML=`<div class="arqhero" style="grid-template-columns:170px 1fr"><div class="pic" style="aspect-ratio:1;border-radius:20px;overflow:hidden">${U.arqArt(a.nome)}</div><div><h3 style="margin:0 0 8px">${esc(a.nome)}</h3><dl><div><dt>Essência</dt><dd>${esc(a.essencia)}</dd></div><div><dt>Como se posicionar</dt><dd>${esc(a.posicionamento)}</dd></div><div><dt>Como postar</dt><dd>${esc(a.postar)}</dd></div><div><dt>Como se vestir</dt><dd>${esc(a.vestir)}</dd></div></dl></div></div>`;};
+      shb.querySelectorAll('.rc').forEach(b=>b.onclick=()=>showArq(+b.dataset.i)); showArq(Math.max(0,lib.findIndex(a=>U.arqKey(a.nome)===U.arqKey(arq.principal)))); const mine=$('.rc.me',shb); if(mine) $('#rail',shb).scrollLeft=mine.offsetLeft-20; }
+    U.termify(shb,{skip:'h1,h2,h3,h4,.eyebrow,button,a,.no-term,svg,.tag,.chip,.badge,.rail,#arqd,#mx,.matrix'});
+  }
+  function closeSheet(){ sheet.classList.remove('on'); }
+  $('#shx').onclick = closeSheet; $('.bk',sheet).onclick = closeSheet;
+  story.addEventListener('click',e=>{ const b=e.target.closest('.more'); if(b) openSheet(b.dataset.d); });
+
+  const start = Math.max(0,Math.min(pages.length-1,(parseInt(location.hash.slice(1))||1)-1));
+  go(start);
 }
 boot();
 </script></body></html>
