@@ -175,7 +175,7 @@ function viewLogin(){
     const email = $('#em').value.trim().toLowerCase();
     const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname }});
     b.disabled = false;
-    if(error){ const lim = error.status===429 || /rate limit/i.test(error.message||''); $('#m').innerHTML = lim ? `<div class="msg err">Muitos pedidos de link em pouco tempo. Aguarde cerca de uma hora e tente de novo. Se já pediu, confira também o spam.</div>` : `<div class="msg err">Não encontramos uma compra com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`; return; }
+    if(error){ const lim = error.status===429 || /rate limit/i.test(error.message||''); $('#m').innerHTML = lim ? `<div class="msg err">Muitos pedidos de link em pouco tempo. Aguarde cerca de uma hora e tente de novo. Se já pediu, confira também o spam.</div>` : (error.status>=500?`<div class="msg err">Não conseguimos enviar o link agora. Tente de novo em alguns minutos ou fale com o suporte.</div>`:`<div class="msg err">Não foi possível entrar com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`); return; }
     $('#f').innerHTML = `<div class="ok-anim"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#E8D3A2" stroke-width="2"/><path d="M19 33l9 9 17-19" stroke="#E8D3A2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 style="text-align:center;font-size:22px">Link enviado</h2><p class="sub" style="text-align:center">Abra o e-mail em ${esc(email)} neste mesmo aparelho e toque no link. Se não chegar em 2 minutos, olhe o spam.</p>`;
   };
 }
