@@ -144,7 +144,7 @@ U.tipInit();
 
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
-  if(!session) return viewLogin();
+  if(!session) return viewIntake();
   $('#out').style.display = '';
   $('#wm').textContent = session.user.email; $('#who').innerHTML = '<span class="gdot"></span>'+esc(session.user.email);
   const { data: cust } = await sb.from('customers').select('*').eq('email', (session.user.email||'').toLowerCase()).maybeSingle();
@@ -167,17 +167,30 @@ const shell=(card,{wide=false}={})=>{document.body.classList.add('auth-on');app.
     <div class="authcard${wide?' wide':''}">${card}</div></div>`};
 const steps=n=>`<div class="stp">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
 
+const ACCESS_URL = window.APX.url + '/functions/v1/cockpit-access';
+async function access(action, email, answers){
+  const r = await fetch(ACCESS_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action, email, answers }) });
+  const d = await r.json().catch(()=>({}));
+  if(d.status==='ok'){ const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type:'magiclink' }); if(error) return { status:'error' }; }
+  return d.status ? d : { status:'error' };
+}
+const ACC_MSG = {
+  unpaid: 'Ainda não encontramos um pagamento com esse e-mail. Confira se é o mesmo usado no checkout. Se você acabou de pagar, aguarde alguns minutos e tente de novo.',
+  refunded: 'Essa compra consta como reembolsada, então o acesso não está liberado. Se for um engano, fale com a gente pelo WhatsApp.',
+  bad_email: 'Esse e-mail não parece válido. Confira e tente de novo.',
+  bad_answers: 'Faltou preencher alguma resposta. Volte e confira.',
+  error: 'Não foi possível concluir agora. Tente de novo em instantes.'
+};
 function viewLogin(){
-  app.innerHTML = shell(`<span class="eyebrow">Área do cliente</span><h2>Entre na sua área</h2><p class="sub">Digite o e-mail que você usou na compra. Enviamos um link de acesso para ele. Sem senha.</p>
-  <form id="f"><label for="em">Seu e-mail da compra</label><input id="em" type="email" required autocomplete="email" placeholder="voce@email.com">
-  <button class="btn">Receber link de acesso</button><div id="m"></div></form><div class="secure">🔒 Acesso individual e seguro. Nunca pedimos sua senha.</div>`);
+  app.innerHTML = shell(`<span class="eyebrow">Área do cliente</span><h2>Acesse o seu cockpit</h2><p class="sub">Digite o e-mail que você usou na compra. Confirmamos o pagamento e abrimos o seu cockpit aqui, sem senha.</p>
+  <form id="f"><label for="em">E-mail da compra</label><input id="em" type="email" required autocomplete="email" placeholder="voce@email.com">
+  <button class="btn">Acessar</button><div id="m"></div></form><p class="sub" style="margin-top:14px;font-size:13.5px">Ainda não preencheu o formulário? <a href="#" id="goi">Preencher agora</a></p>`);
+  $('#goi').onclick = e => { e.preventDefault(); viewIntake(); };
   $('#f').onsubmit = async e => {
-    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
-    const email = $('#em').value.trim().toLowerCase();
-    const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname }});
-    b.disabled = false;
-    if(error){ const lim = error.status===429 || /rate limit/i.test(error.message||''); $('#m').innerHTML = lim ? `<div class="msg err">Muitos pedidos de link em pouco tempo. Aguarde cerca de uma hora e tente de novo. Se já pediu, confira também o spam.</div>` : (error.status>=500?`<div class="msg err">Não conseguimos enviar o link agora. Tente de novo em alguns minutos ou fale com o suporte.</div>`:`<div class="msg err">Não foi possível entrar com esse e-mail. Confira se é o mesmo usado no checkout ou fale com o suporte.</div>`); return; }
-    $('#f').innerHTML = `<div class="ok-anim"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#E8D3A2" stroke-width="2"/><path d="M19 33l9 9 17-19" stroke="#E8D3A2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 style="text-align:center;font-size:22px">Link enviado</h2><p class="sub" style="text-align:center">Abra o e-mail em ${esc(email)} neste mesmo aparelho e toque no link. Se não chegar em 2 minutos, olhe o spam.</p>`;
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Confirmando…';
+    const r = await access('enter', $('#em').value.trim().toLowerCase());
+    if(r.status==='ok'){ boot(); return; }
+    b.disabled = false; b.textContent = 'Acessar'; $('#m').innerHTML = `<div class="msg err">${ACC_MSG[r.status]||ACC_MSG.error}</div>`;
   };
 }
 function viewNoCustomer(email){
@@ -189,27 +202,28 @@ const QS = [
   {k:'area', t:'Qual é a sua área de atuação?', h:'Uma frase curta já basta.', ph:'Ex.: mentor, palestrante, dentista, médico, advogada', type:'text'},
   {k:'pub', t:'Quem você quer ajudar?', h:'Descreva a pessoa que você quer atrair, do jeito que vier à cabeça.', ph:'Ex.: mulheres de 35 a 45 anos que querem empreender', type:'text'},
   {k:'oferta', t:'O que você deseja oferecer ou vender?', h:'Pode ser um produto, serviço ou ideia. Se ainda não tem, escreva o que gostaria de ter.', ph:'Ex.: mentoria individual, palestras, consultas, curso online', type:'text'},
-  {k:'g', t:'Como as pessoas te encontram no Google?', h:'Nome + profissão + cidade. Se o seu nome é comum, isso evita confundirmos você com outra pessoa.', ph:'Ex.: Julia Freire, dentista em Porto Alegre', type:'text'}
+  {k:'g', t:'Como as pessoas te encontram no Google?', h:'Nome + profissão + cidade. Se o seu nome é comum, isso evita confundirmos você com outra pessoa.', ph:'Ex.: Julia Freire, dentista em Porto Alegre', type:'text'},
+  {k:'em', t:'Qual e-mail você usou na compra?', h:'Usamos para confirmar o seu pagamento e liberar a análise. Tem que ser o mesmo e-mail do checkout.', ph:'voce@email.com', type:'email'}
 ];
 function viewIntake(){
   document.body.classList.add('auth-on'); app.className='';
-  const KEY='apx_intake_'+(ctx.cust?.id||''); let A_ = {}; try{ A_ = JSON.parse(localStorage.getItem(KEY)||'{}') }catch(e){}
+  const KEY='apx_intake'; const pre=(ctx.cust?.email||''); let A_ = {}; try{ A_ = JSON.parse(localStorage.getItem(KEY)||'{}') }catch(e){} if(pre&&!A_.em)A_.em=pre;
   let n = Math.min(QS.length-1, Object.keys(A_).length ? Math.max(0, QS.findIndex(q=>!A_[q.k])) : 0); if(n<0) n = QS.length-1;
   const PH=['img/microfone.jpg','img/plateia.jpg','img/palco-azul.jpg'];
   app.innerHTML = `<div class="bgp">${PH.map(x=>`<img src="${x}" alt="" aria-hidden="true">`).join('')}</div><div class="bgi"></div>
   <section class="intk">
     <aside class="irail"><div class="orb2 sm"><i></i><i></i><i></i><div class="core">${U.logo(40,'i'+Math.random().toString(36).slice(2,5))}</div></div>
-      <span class="eyebrow">Seu briefing</span><h1>Conte sobre você<br><span class="sf">em 6 respostas.</span></h1>
+      <span class="eyebrow">Seu briefing</span><h1>Conte sobre você<br><span class="sf">em 7 respostas.</span></h1>
       <p class="lead">Com elas, montamos a análise do seu Instagram, do Google e das IAs, e o seu posicionamento.</p>
       <ol class="isteps" id="ist">${QS.map((q,k)=>`<li data-k="${k}"><span>${k+1}</span>${q.t.replace('?','')}</li>`).join('')}</ol></aside>
     <div class="icard glass"><div class="ipb"><i id="ipb"></i></div><div class="inum" id="inum"></div><div id="iq"></div>
-      <div class="inav"><button class="btn ghost" id="ib" type="button">Voltar</button><button class="btn" id="in" type="button">Continuar</button></div><div id="m"></div></div>
+      <div class="inav"><button class="btn ghost" id="ib" type="button">Voltar</button><button class="btn" id="in" type="button">Continuar</button></div><div id="m"></div><p class="sub" style="margin:14px 0 0;font-size:13px">Já preencheu antes? <a href="#" id="gol">Acessar meu cockpit</a></p></div>
   </section>`;
   const q$ = () => QS[n];
   const paint = () => {
     const q = q$();
     $('#inum').textContent = `Pergunta ${n+1} de ${QS.length}`;
-    $('#iq').innerHTML = `<h2>${q.t}</h2><p class="sub">${q.h}</p><input id="iv" autocomplete="off" placeholder="${q.ph}" value="${esc(A_[q.k]||'')}">`;
+    $('#iq').innerHTML = `<h2>${q.t}</h2><p class="sub">${q.h}</p><input id="iv" type="${q.type||'text'}" autocomplete="${q.k==='em'?'email':'off'}" placeholder="${q.ph}" value="${esc(A_[q.k]||'')}">`;
     $('#ipb').style.width = ((n+1)/QS.length*100)+'%';
     $('#ib').style.visibility = n===0 ? 'hidden' : 'visible';
     $('#in').textContent = n===QS.length-1 ? 'Enviar e gerar meu cockpit' : 'Continuar';
@@ -225,12 +239,15 @@ function viewIntake(){
     const b = $('#in'); b.disabled = true; b.textContent = 'Enviando...';
     try{
       const handle = '@' + String(A_.ig).replace(/^.*instagram\.com\//i,'').replace(/[\/?#].*$/,'').replace(/^@/,'').trim();
-      const { error } = await sb.rpc('submit_intake', { p_instagram:handle, p_linkedin:'', p_area:A_.area, p_google:A_.g, p_extra:{ nome:A_.nome, publico_alvo:A_.pub, oferta:A_.oferta }});
-      if(error) throw error;
-      localStorage.removeItem(KEY); boot();
-    }catch(err){ b.disabled=false; b.textContent='Enviar e gerar meu cockpit'; $('#m').innerHTML = `<div class="msg err">Não foi possível enviar agora. Tente de novo em instantes.</div>`; }
+      b.textContent = 'Confirmando o pagamento…';
+      const r = await access('submit', String(A_.em).toLowerCase(), { nome:A_.nome, instagram:handle, area:A_.area, google:A_.g, pub:A_.pub, oferta:A_.oferta });
+      if(r.status==='ok'){ localStorage.removeItem(KEY); boot(); return; }
+      b.disabled=false; b.textContent='Tentar de novo';
+      $('#m').innerHTML = `<div class="msg err">${ACC_MSG[r.status]||ACC_MSG.error}${r.status==='unpaid'?' Seu formulário ficou guardado: se o pagamento cair depois, a análise começa sozinha.':''}</div>`;
+    }catch(err){ b.disabled=false; b.textContent='Enviar e gerar meu cockpit'; $('#m').innerHTML = `<div class="msg err">${ACC_MSG.error}</div>`; }
   };
   $('#in').onclick = next; $('#ib').onclick = () => { save(); if(n>0){ n--; paint(); } };
+  const gl=$('#gol'); if(gl) gl.onclick=e=>{e.preventDefault();viewLogin()};
   paint();
 }
 function viewWaiting(){
@@ -255,10 +272,10 @@ function viewWaiting(){
         <div class="trk"><div class="tf" id="tf"></div><div class="tg"></div></div>
         <ol>${NODES.map((n,k)=>`<li class="${k<idx?'done':(k===idx?'cur':'')}"><span class="nd">${k<idx?'✓':(k===idx?'<em></em>':'')}</span><b>${n[0]}</b><small>${n[1]}</small></li>`).join('')}</ol>
       </div>
-      <div class="wstats"><div><small>Previsão</small><b>de alguns minutos até 1 hora</b></div><div><small>Pedido enviado</small><b id="el">agora</b></div><div><small>Aviso</small><b>por e-mail, quando ficar pronto</b></div></div>
+      <div class="wstats"><div><small>Previsão</small><b>de alguns minutos até 1 hora</b></div><div><small>Pedido enviado</small><b id="el">agora</b></div><div><small>Aviso</small><b>abre sozinho aqui, quando ficar pronto</b></div></div>
     </div>
     <div class="wlook"><span>O que estamos analisando</span><i style="--d:0s">Instagram</i><i style="--d:.7s">Google</i><i style="--d:1.4s">IAs</i></div>
-    <p class="wnote">Pode fechar esta página. Seu cockpit fica guardado aqui e abre sozinho quando estiver pronto.</p>`}
+    <p class="wnote">Pode fechar esta página. Para voltar, use o mesmo link e digite o seu e-mail de compra.</p>`}
     <div class="wwho"><span class="gdot"></span>Conectado como <b>${email}</b></div>
   </section>`;
   if(failed) return;
