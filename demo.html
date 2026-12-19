@@ -276,7 +276,13 @@ function viewCockpit(){
 
   /* ---------- páginas ---------- */
   const pages = [];
-  pages.push({t:'Início',ac:'#E8D3A2',c:true,ring:nota(d.resumo?.nota_geral),html:`<span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1>${ring(nota(d.resumo?.nota_geral),'#E8D3A2','nota geral')}<p class="lead" style="margin-left:auto;margin-right:auto">${esc(d.resumo?.frase_central)}</p><p class="hint">Deslize ou use as setas para ver cada resultado</p>`});
+  const orbit = () => { const radii=[150,120,90,60]; const cols=keys.map(k=>COL[k]);
+    const rg = keys.map((k,i)=>{const r=radii[i],L=2*Math.PI*r,n=nota(c[k].nota);return `<g class="ringg" data-k="${k}"><circle class="t" cx="180" cy="180" r="${r}" fill="none" stroke-width="15"/><circle class="a" cx="180" cy="180" r="${r}" fill="none" stroke="${COL[k]}" stroke-width="15" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-n/100)}" data-L="${L}"/></g>`}).join('');
+    return `<div class="orb" id="orb"><div class="l0"></div><div class="l1"><svg viewBox="0 0 360 360" aria-label="Notas por canal">${rg}</svg></div><div class="l2"><div>${U.logo(50,'c')}<b data-count="${nota(d.resumo?.nota_geral)}" id="coreN">0</b><small id="coreL">Nota geral</small></div></div><div class="lt"></div></div>`; };
+  pages.push({t:'Início',ac:'#E8D3A2',c:true,html:`<span class="eyebrow">Cockpit Apeiron</span><h1>${esc(nome)}</h1>${keys.length?orbit():ring(nota(d.resumo?.nota_geral),'#E8D3A2','nota geral')}${keys.length?`<div class="legend" style="justify-content:center;margin-top:6px">${keys.map(k=>`<button data-go="${k}"><i style="background:${COL[k]}"></i>${NM[k]} <b>${nota(c[k].nota)}</b></button>`).join('')}</div>`:''}<p class="lead" style="margin-left:auto;margin-right:auto">${esc(d.resumo?.frase_central)}</p><p class="hint">Toque em um anel para ver o canal. Deslize para ver cada resultado.</p>`,
+    init(el){ const cn=el.querySelector('#coreN'), cl=el.querySelector('#coreL'), base=nota(d.resumo?.nota_geral);
+      el.querySelectorAll('.ringg').forEach(g=>{const k=g.dataset.k; g.onmouseenter=()=>{cn.textContent=nota(c[k].nota);cl.textContent=NM[k]}; g.onmouseleave=()=>{cn.textContent=base;cl.textContent='Nota geral'}; g.onclick=()=>go(pages.findIndex(p=>p.k===k));});
+      el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(pages.findIndex(p=>p.k===b.dataset.go))); }});
   if(keys.length) pages.push({t:'Canais',ac:'#8FD6AA',html:`<span class="eyebrow">Onde você está hoje</span><h2 class="q">Sua nota em cada canal</h2><div id="chr">${keys.map((k,i)=>`<button class="chr ${i?'':'on'}" data-k="${k}"><span class="n">${NM[k]}</span><span class="t"><i data-w="${nota(c[k].nota)}" style="background:${COL[k]}"></i></span><b>${nota(c[k].nota)}</b></button>`).join('')}</div><p class="rd" id="chrd">${esc(c[keys[0]].leitura||'')}</p>`,
     init(el){ el.querySelectorAll('.chr').forEach(b=>b.onclick=()=>{el.querySelectorAll('.chr').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#chrd').textContent=c[b.dataset.k].leitura||''}); },
     show(el){ el.querySelectorAll('.chr .t i').forEach(i=>setTimeout(()=>i.style.width=i.dataset.w+'%',120)); }, hide(el){ el.querySelectorAll('.chr .t i').forEach(i=>i.style.width='0'); }});
@@ -319,14 +325,14 @@ function viewCockpit(){
 
   function go(n){ n = Math.max(0,Math.min(pages.length-1,n)); if(n===cur) return;
     if(cur>=0 && pages[cur].hide) pages[cur].hide(els[cur]);
-    if(cur>=0){ const o=els[cur]; o.querySelectorAll('.rg .a').forEach(a=>{a.style.transition='none';a.style.strokeDashoffset=a.dataset.L;void a.getBoundingClientRect();a.style.transition=''}); }
+    if(cur>=0){ const o=els[cur]; o.querySelectorAll('.rg .a,.orb .a').forEach(a=>{a.style.transition='none';a.style.strokeDashoffset=a.dataset.L;void a.getBoundingClientRect();a.style.transition=''}); }
     els.forEach((el,j)=>{el.classList.toggle('on',j===n);el.classList.toggle('prev',j<n)});
     story.style.setProperty('--ac',pages[n].ac);
     dots.forEach((b,j)=>{b.classList.toggle('on',j===n);b.classList.toggle('seen',seen.has(j)&&j!==n)});
     seen.add(n); cur = n; els[n].scrollTop = 0;
     $('#pl').disabled = n===0; $('#pn').disabled = n===pages.length-1;
     const el = els[n];
-    setTimeout(()=>{ el.querySelectorAll('.rg .a').forEach(a=>a.style.strokeDashoffset=a.dataset.to); el.querySelectorAll('[data-count]').forEach(b=>cnt(b,+b.dataset.count)); if(pages[n].show) pages[n].show(el); },160);
+    setTimeout(()=>{ el.querySelectorAll('.rg .a,.orb .a').forEach(a=>a.style.strokeDashoffset=a.dataset.to); el.querySelectorAll('[data-count]').forEach(b=>cnt(b,+b.dataset.count)); if(pages[n].show) pages[n].show(el); },160);
     if(pages[n].k) ev('section_view',{k:pages[n].k});
     if(n===pages.length-1 && !reached){ reached = true; ev('scroll_end'); }
     try{ history.replaceState(null,'','#'+(n+1)); }catch(e){}
@@ -336,6 +342,14 @@ function viewCockpit(){
   let sx=0, sy=0; story.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   story.addEventListener('touchend',e=>{ if($('#sheet').classList.contains('on')) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3) go(cur+(dx<0?1:-1)); },{passive:true});
   window.onkeydown = e => { const open=$('#sheet')?.classList.contains('on'); if(e.key==='Escape'&&open) return closeSheet(); if(open) return; if(e.key==='ArrowRight'||e.key==='PageDown') go(cur+1); if(e.key==='ArrowLeft'||e.key==='PageUp') go(cur-1); };
+
+  /* paralaxe: luz e sombra seguem o ponteiro (ou um movimento suave quando parado) */
+  { const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let tx=0,ty=0,cx=0,cy=0,last=0;
+    story.addEventListener('pointermove',e=>{const r=story.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2;last=performance.now()});
+    story.addEventListener('pointerleave',()=>{last=0});
+    window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/25));ty=Math.max(-1,Math.min(1,(e.beta-45)/25));last=performance.now()});
+    const loop = t => { if(!calm){ if(performance.now()-last>2500){ tx=Math.sin(t/2600)*.55; ty=Math.cos(t/3300)*.4; } cx+=(tx-cx)*.07; cy+=(ty-cy)*.07; story.style.setProperty('--px',cx.toFixed(3)); story.style.setProperty('--py',cy.toFixed(3)); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop); }
 
   /* painel de detalhes */
   const sheet=$('#sheet'), shb=$('#shb');
