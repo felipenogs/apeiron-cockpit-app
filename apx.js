@@ -1,7 +1,7 @@
-/* Código compartilhado: logo Apeiron, ilustrações dos arquétipos e notas de termos */
+/* Código compartilhado: logo Appeiron, ilustrações dos arquétipos e notas de termos */
 (function(){
-const logo=(s=40,id='a')=>`<svg role="img" aria-label="Apeiron Lab" width="${s}" height="${s}" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="17" stroke="#EFEAE0" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-28 20 20)" stroke="url(#lg${id})" stroke-width="1.2"/><circle cx="20" cy="20" r="5" fill="url(#lg${id})"/><circle cx="35" cy="12" r="1.6" fill="#EFEAE0"/></svg>`;
-const lockup=(s=34)=>`<span class="lockup">${logo(s,'k'+Math.random().toString(36).slice(2,6))}<span class="lk-t">APEIRON <i>LAB</i></span></span>`;
+const logo=(s=40,id='a')=>`<svg role="img" aria-label="Appeiron Lab" width="${s}" height="${s}" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A2"/><stop offset="1" stop-color="#B58F52"/></linearGradient></defs><circle cx="20" cy="20" r="17" stroke="#EFEAE0" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-28 20 20)" stroke="url(#lg${id})" stroke-width="1.2"/><circle cx="20" cy="20" r="5" fill="url(#lg${id})"/><circle cx="35" cy="12" r="1.6" fill="#EFEAE0"/></svg>`;
+const lockup=(s=34)=>`<span class="lockup">${logo(s,'k'+Math.random().toString(36).slice(2,6))}<span class="lk-t">APPEIRON <i>LAB</i></span></span>`;
 
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*\)/,'').trim();
 /* Ilustrações originais (SVG) por arquétipo. Cada uma: cores [c1,c2] e motivo. */

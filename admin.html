@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin | Cockpit Apeiron</title><meta name="robots" content="noindex,nofollow">
+<title>Admin | Cockpit Appeiron</title><meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#060608">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bodoni+Moda:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cockpit.css"><link rel="stylesheet" href="admin.css">
@@ -48,7 +48,7 @@ const PH=['img/palco-azul.jpg','img/plateia-tela.jpg','img/microfone.jpg'];
 const shell=card=>`<div class="bgp">${PH.map(p=>`<img src="${p}" alt="" aria-hidden="true">`).join('')}</div><div class="bgm"></div><div class="auth" style="grid-template-columns:1fr;max-width:460px;min-height:calc(100vh - 80px)"><div class="authcard">${card}</div></div>`;
 function login(){
   document.body.classList.add('auth-on');
-  $('#app').innerHTML=shell(`<div style="display:grid;place-items:center;margin-bottom:14px">${U.logo(70,'al')}</div><span class="eyebrow">Acesso restrito</span><h2>Painel Apeiron</h2><p class="sub">Entre com o e-mail e a senha de administrador.</p><form id="f"><label>E-mail</label><input id="e" type="email" required autocomplete="username"><label>Senha</label><input id="p" type="password" required autocomplete="current-password"><button class="btn">Entrar</button><div id="m"></div></form>`);
+  $('#app').innerHTML=shell(`<div style="display:grid;place-items:center;margin-bottom:14px">${U.logo(70,'al')}</div><span class="eyebrow">Acesso restrito</span><h2>Painel Appeiron</h2><p class="sub">Entre com o e-mail e a senha de administrador.</p><form id="f"><label>E-mail</label><input id="e" type="email" required autocomplete="username"><label>Senha</label><input id="p" type="password" required autocomplete="current-password"><button class="btn">Entrar</button><div id="m"></div></form>`);
   $('#f').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});
     if(error)$('#m').innerHTML='<div class="msg err">E-mail ou senha incorretos.</div>';else boot()};
 }
@@ -66,11 +66,11 @@ async function load(){
 /* mensagens e lembretes */
 function nextAction(r){
   const first=t=>r.ev.find(x=>x.type===t);const h=hrs(r.created_at);
-  if(r.stage==='paid')return{key:'dados',urgent:h>24,label:'Não preencheu os dados',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. Vi que você ainda não preencheu os dados do seu Cockpit Apeiron. Leva 2 minutos: ${base()}\nEntre com o e-mail ${r.email} (é o mesmo da compra, sem senha). Qualquer dúvida, me chame por aqui.`};
-  if(r.stage==='processing')return{key:'analise',urgent:hrs(r.it?.submitted_at)>72,label:'Análise em andamento',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
-  if(r.stage==='ready')return{key:'abrir',urgent:hrs(r.ck?.issued_at)>24,label:'Cockpit pronto, não abriu',msg:`Olá, ${firstName(r)}! Seu Cockpit Apeiron está pronto. Acesse com o e-mail ${r.email} em: ${base()}\nVocê vê suas notas no Instagram, Google e IAs e o plano do que ajustar primeiro.`};
-  if(r.stage==='opened')return{key:'ler',urgent:hrs(first('opened')?.created_at)>72,label:'Abriu, não leu até o fim',msg:`Olá, ${firstName(r)}! Vi que você já abriu o seu Cockpit Apeiron. Falta um trecho importante no final: o plano de voo e o próximo passo. Continue por aqui: ${base()}`};
-  if(r.stage==='read_all'||r.stage==='pdf_downloaded')return{key:'mentoria',urgent:false,label:'Leu tudo, sem contato',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. O que você achou do seu Cockpit? Se quiser, converso com você sobre como colocar o plano em prática na mentoria.`};
+  if(r.stage==='paid')return{key:'dados',urgent:h>24,label:'Não preencheu os dados',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Appeiron Lab. Vi que você ainda não preencheu os dados do seu Cockpit Appeiron. Leva 2 minutos: ${base()}\nEntre com o e-mail ${r.email} (é o mesmo da compra, sem senha). Qualquer dúvida, me chame por aqui.`};
+  if(r.stage==='processing')return{key:'analise',urgent:hrs(r.it?.submitted_at)>72,label:'Análise em andamento',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Appeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
+  if(r.stage==='ready')return{key:'abrir',urgent:hrs(r.ck?.issued_at)>24,label:'Cockpit pronto, não abriu',msg:`Olá, ${firstName(r)}! Seu Cockpit Appeiron está pronto. Acesse com o e-mail ${r.email} em: ${base()}\nVocê vê suas notas no Instagram, Google e IAs e o plano do que ajustar primeiro.`};
+  if(r.stage==='opened')return{key:'ler',urgent:hrs(first('opened')?.created_at)>72,label:'Abriu, não leu até o fim',msg:`Olá, ${firstName(r)}! Vi que você já abriu o seu Cockpit Appeiron. Falta um trecho importante no final: o plano de voo e o próximo passo. Continue por aqui: ${base()}`};
+  if(r.stage==='read_all'||r.stage==='pdf_downloaded')return{key:'mentoria',urgent:false,label:'Leu tudo, sem contato',msg:`Olá, ${firstName(r)}! Aqui é o Felipe, da Appeiron Lab. O que você achou do seu Cockpit? Se quiser, converso com você sobre como colocar o plano em prática na mentoria.`};
   return null}
 const firstName=r=>String(r.name||r.it?.extra?.nome||'').trim().split(/\s+/)[0]||'tudo bem';
 const waUrl=(r,msg)=>r.ph?`https://wa.me/${r.ph.wa}?text=${encodeURIComponent(msg)}`:null;
@@ -108,9 +108,9 @@ function journey(R){
 function prio(r){
   const T=stepTimes(r);if(hrs(r.last_contact_at)<48&&r.last_contact_at)return null;
   const fn=firstName(r);let o=null;
-  if(T[5])o={s:100,why:'Clicou no WhatsApp do cockpit. Quer falar da mentoria e ainda não houve contato seu.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Vi que você quis falar sobre a mentoria. Como posso te ajudar?`};
-  else if(T[4])o={s:90,why:'Leu o cockpit até o fim. Está no ponto da conversa sobre a mentoria.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Vi que você leu o seu Cockpit até o final. O que mais chamou a sua atenção? Posso te mostrar como resolver os pontos do relatório na mentoria em grupo, com 10 encontros ao vivo.`};
-  else if(r.ck?.status==='failed'||(T[1]&&!T[2]&&hrs(T[1])>2))o={s:80,why:'A entrega está atrasada do seu lado. Resolva a análise e avise o cliente.',msg:`Olá, ${fn}! Aqui é o Felipe, da Apeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
+  if(T[5])o={s:100,why:'Clicou no WhatsApp do cockpit. Quer falar da mentoria e ainda não houve contato seu.',msg:`Olá, ${fn}! Aqui é o Felipe, da Appeiron Lab. Vi que você quis falar sobre a mentoria. Como posso te ajudar?`};
+  else if(T[4])o={s:90,why:'Leu o cockpit até o fim. Está no ponto da conversa sobre a mentoria.',msg:`Olá, ${fn}! Aqui é o Felipe, da Appeiron Lab. Vi que você leu o seu Cockpit até o final. O que mais chamou a sua atenção? Posso te mostrar como resolver os pontos do relatório na mentoria em grupo, com 10 encontros ao vivo.`};
+  else if(r.ck?.status==='failed'||(T[1]&&!T[2]&&hrs(T[1])>2))o={s:80,why:'A entrega está atrasada do seu lado. Resolva a análise e avise o cliente.',msg:`Olá, ${fn}! Aqui é o Felipe, da Appeiron Lab. Seu Cockpit está em preparação e eu aviso assim que ficar pronto. Você acessa por aqui: ${base()}`};
   else if(T[3])o={s:60,why:'Abriu o cockpit e saiu antes do fim.'};
   else if(T[2])o={s:50+(hrs(T[2])>24?6:0),why:'Cockpit entregue e ainda não aberto.'};
   else if(T[0]&&!T[1])o={s:40,why:'Comprou e não preencheu os dados.'};
@@ -266,7 +266,7 @@ function drawer(id){
     $('#prm').onclick=async()=>{if(!confirm('Remover o PDF deste cliente?'))return;await sb.storage.from('deliverables').remove([r.extra_pdf_path]);if(await pdfSet({extra_pdf_path:null,extra_pdf_name:null,extra_pdf_at:null,extra_pdf_visible:false,extra_pdf_sent_at:null})){await load();render();drawer(r.id)}};
     $('#pwa').onclick=async()=>{if(!r.ph){toast('Adicione o telefone deste cliente primeiro.');return}
       const {data}=await sb.storage.from('deliverables').createSignedUrl(r.extra_pdf_path,604800);if(!data?.signedUrl){toast('Não foi possível gerar o link.');return}
-      const msg=`Olá, ${firstName(r)}! Aqui é o Felipe, da Apeiron Lab. Preparei um PDF mais completo do seu diagnóstico.\n\nLink direto (vale por 7 dias): ${data.signedUrl}\n\nEle também fica na sua área, com o e-mail ${r.email}: ${base()}`;
+      const msg=`Olá, ${firstName(r)}! Aqui é o Felipe, da Appeiron Lab. Preparei um PDF mais completo do seu diagnóstico.\n\nLink direto (vale por 7 dias): ${data.signedUrl}\n\nEle também fica na sua área, com o e-mail ${r.email}: ${base()}`;
       window.open(waUrl(r,msg),'_blank','noopener');
       await pdfSet({extra_pdf_visible:true,extra_pdf_sent_at:new Date().toISOString()});
       await sb.from('contact_log').insert({customer_id:r.id,kind:'pdf_completo',note:'PDF completo enviado por WhatsApp'});
